@@ -151,7 +151,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <p class="muted" id="for-you-meta"></p>
       </div>
       <div class="section" id="agent-block">
-        <h2>Оценка агента</h2>
+        <h2>Как бы поступил агент</h2>
         <p id="agent-summary">—</p>
         <table class="facts" id="agent-facts"><tbody></tbody></table>
         <ul class="list" id="signal-story"></ul>
@@ -302,14 +302,16 @@ function paintPost(){
     ?"Текст собрала модель по проверенным фактам и цифрам позиции."
     :"Цифры по позиции — расчёт; текст — по правилам (модель недоступна).";
   var aa=c.agent_assessment||{};
-  $("#agent-summary").textContent=aa.summary||"Сигнал собран по фактам и помогает быстро понять, почему стоит проверить бумагу.";
+  $("#agent-summary").textContent=aa.summary||"Не ИИР: это сценарий того, как агент сам бы разбирал ситуацию по бумаге.";
   fillFacts("#agent-facts",[
     aa.badge?{k:"Уровень",v:aa.badge}:null,
     aa.confidence?{k:"Уверенность в факте",v:aa.confidence}:null,
-    aa.holder_watch?{k:"На что смотреть держателю",v:aa.holder_watch}:null,
+    aa.first_step?{k:"Первый шаг агента",v:aa.first_step}:null,
+    aa.next_step?{k:"Следующий шаг",v:aa.next_step}:null,
+    aa.watchlist?{k:"Что агент оставил бы под наблюдением",v:aa.watchlist}:null,
     (aa.unknowns&&aa.unknowns[0])?{k:"Что пока неясно",v:aa.unknowns.join("; ")}:null
   ].filter(Boolean));
-  fillList("#signal-story", c.signal_story||aa.why||[]);
+  fillList("#signal-story", aa.why||c.signal_story||[]);
   // не пугаем клиента служебными пометками про модель/API
   fillList("#motivators", c.post_motivators||[]);
   fillList("#unknown", (c.unknown||[]).filter(function(u){
