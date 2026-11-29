@@ -12,12 +12,12 @@
   --bg:#eef0f3;--card:#fff;--ink:#111318;--mute:#5c6470;--line:#e2e5ea;
   --link:#0066ff;--acc:#ffdd2d;--accink:#111;--red:#e31227;--yel:#9a6700;
   --soft:#f4f5f7;--ok:#0a7a32;--radius:16px;--shadow:0 1px 2px rgba(17,19,24,.06);
-  --bar-h:48px;--coach-h:0px;
+  --bar-h:48px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
-  margin:0;padding-top:var(--bar-h);padding-bottom:var(--coach-h);
+  margin:0;padding-top:var(--bar-h);
   background:var(--bg);color:var(--ink);
   font:15px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -40,26 +40,41 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
 .demo-bar .primary{background:var(--acc);color:var(--accink)}
 .demo-bar .ghost{background:transparent;color:#f2f2f2;border:1px solid rgba(255,255,255,.22)}
 
+.coach-scrim{
+  position:fixed;inset:0;z-index:38;display:none;pointer-events:none;
+  background:rgba(8,10,14,.32);
+}
+.coach-scrim.on{display:block}
 .coach{
-  position:fixed;left:50%;bottom:max(12px, env(safe-area-inset-bottom));
-  transform:translateX(-50%);
-  width:min(440px,calc(100% - 20px));z-index:40;
-  background:#111318;color:#f5f5f7;border-radius:16px;padding:13px 14px;
-  box-shadow:0 16px 44px rgba(0,0,0,.32);display:none;
+  position:fixed;z-index:46;pointer-events:auto;
+  width:min(400px,calc(100% - 28px));
+  background:#111318;color:#f5f5f7;border-radius:16px;padding:14px 15px 13px;
+  box-shadow:0 18px 48px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08);
+  display:none;max-height:min(52vh,360px);overflow:auto;
+  left:50%;top:42%;transform:translate(-50%,-50%);
 }
-.coach.on{display:block;animation:coachIn .2s ease}
-@keyframes coachIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-.coach b{display:block;font-size:14px;margin:0 0 3px}
-.coach p{margin:0 0 11px;font-size:13px;color:#c3c7cf;line-height:1.4}
+.coach.on{display:block}
+.coach.fresh{animation:coachIn .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes coachIn{from{opacity:0}to{opacity:1}}
+.coach .kicker{
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:#8b909a;margin:0 0 6px;
+}
+.coach b{display:block;font-size:15px;margin:0 0 5px;letter-spacing:-.02em}
+.coach p{margin:0 0 12px;font-size:13.5px;color:#c3c7cf;line-height:1.45}
 .coach .row{display:flex;gap:8px;align-items:center}
-.coach .n{margin-left:auto;font-size:11px;color:#8b909a}
 .coach .go{
-  background:var(--acc);color:#111;border:0;border-radius:11px;
-  min-height:42px;padding:0 15px;font-weight:800;
+  background:var(--acc);color:#111;border:0;border-radius:12px;
+  min-height:44px;padding:0 16px;font-weight:800;margin-left:auto;
 }
-.coach .skip{background:none;border:0;color:#8b909a;font-size:12px;min-height:42px;padding:0 8px}
-.hl-pulse{outline:3px solid var(--acc);outline-offset:3px;border-radius:14px;animation:pulseOut 1.3s ease infinite}
-@keyframes pulseOut{0%,100%{outline-color:rgba(255,221,45,.95)}50%{outline-color:rgba(255,221,45,.3)}}
+.coach .skip{background:none;border:0;color:#8b909a;font-size:13px;min-height:44px;padding:0 10px;font-weight:600}
+.hl-pulse{
+  position:relative;z-index:42 !important;
+  outline:3px solid var(--acc);outline-offset:4px;border-radius:14px;
+  box-shadow:0 0 0 6px rgba(255,221,45,.2),0 10px 28px rgba(0,0,0,.12);
+  animation:pulseOut 1.5s ease infinite;
+}
+@keyframes pulseOut{0%,100%{outline-color:rgba(255,221,45,.95)}50%{outline-color:rgba(255,221,45,.35)}}
 
 .picker{display:none;gap:8px;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:12px 16px 0}
 .picker.show{display:flex}
@@ -105,9 +120,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
 }
 .hint .hrow b{color:var(--ink);font-weight:700;margin-right:4px}
 .side .sub + .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.coach{bottom:max(12px, env(safe-area-inset-bottom))}
-@media(max-width:900px){body.coach-open{--coach-h:170px}}
-
 
 .topbar{
   background:#fff;border-bottom:1px solid var(--line);
@@ -248,8 +260,7 @@ details.callout summary::-webkit-details-marker{display:none}
   opacity:0;transition:.2s;z-index:50;pointer-events:none;
 }
 .toast.show{opacity:1}
-body.coach-open{--coach-h:148px}
-body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
+body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-index:48}
 @media(max-width:480px){
   .card{padding:16px 14px 14px;border-radius:14px}
   .topbar,.subnav{padding-left:14px;padding-right:14px}
@@ -267,12 +278,13 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
   </span>
 </div>
 
-<div class="coach" id="coach" role="dialog" aria-live="polite">
+<div class="coach-scrim" id="coach-scrim" hidden></div>
+<div class="coach" id="coach" role="dialog" aria-modal="true" aria-labelledby="coach-title" aria-live="polite">
+  <div class="kicker">Гид · <span id="coach-n">—</span></div>
   <b id="coach-title">—</b>
   <p id="coach-text">—</p>
   <div class="row">
     <button class="skip" type="button" id="coach-skip">Стоп</button>
-    <span class="n" id="coach-n"></span>
     <button class="go" type="button" id="coach-go">Дальше</button>
   </div>
 </div>
@@ -290,15 +302,15 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
             <div>
               <b id="push-title">Радар эмитента</b>
               <span class="body" id="push-body">Загрузка…</span>
-              <small id="push-when">— · пуш эмулирован</small>
+              <small id="push-when">— · пуш-сообщение эмулировано</small>
             </div>
           </div>
         </button>
       </div>
       <div class="hint" id="push-hint">
-        <div class="hrow"><b>Что.</b> Личный алерт по Избранному / портфелю.</div>
+        <div class="hrow"><b>Что.</b> Личное уведомление по бумаге из Избранного / портфеля.</div>
         <div class="hrow"><b>Зачем.</b> Не ловить своё в общей ленте.</div>
-        <div class="hrow"><b>Как.</b> Клик → разбор. Пуш на экране эмулирован.</div>
+        <div class="hrow"><b>Как.</b> Клик → разбор. Пуш-сообщение на экране нарисовано (демо); событие — живое.</div>
       </div>
     </div>
   </div>
@@ -316,7 +328,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
   </div>
   <div class="wrap">
     <main class="card" id="post">
-      <button class="back" id="back-push" type="button">← к пушу</button>
+      <button class="back" id="back-push" type="button">← к пуш-сообщению</button>
 
       <div class="signal-head">
         <div class="signal-mark">Р</div>
@@ -339,20 +351,20 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
 
       <div class="section">
         <h2>Что случилось</h2>
-        <p class="sec-help">Цитата из события. Без совпадения сигнала не было бы.</p>
+        <p class="sec-help">Дословная фраза из текста события. Программа ищет совпадение; без него сигнала не было бы. ИИ цитату не сочиняет.</p>
         <div class="quote" id="quote">—</div>
-        <p class="muted" id="quote-meta">Цитату сверяет код. Уровень — правила (D/TD → red), не LLM.</p>
+        <p class="muted" id="quote-meta">Цитату находит программа в тексте события. Важность — фиксированные правила (коды невыплаты D/TD = красный/Важно), не LLM.</p>
       </div>
 
       <div class="section">
         <h2>Факты</h2>
-        <p class="sec-help">Сухие поля из события / правил — без интерпретации.</p>
+        <p class="sec-help">Сухие поля из события и правил — без интерпретации модели.</p>
         <table class="facts" id="facts"><tbody></tbody></table>
       </div>
 
       <div class="section" id="for-you-block">
         <h2>Для тебя</h2>
-        <p class="sec-help">Масштаб по позиции / Избранному. Демо-цифры помечаем явно.</p>
+        <p class="sec-help">Сколько бумаг / какая доля — из портфеля или Избранного. Демо-цифры помечаем явно.</p>
         <p id="for-you">—</p>
         <table class="facts" id="holder-facts"><tbody></tbody></table>
         <p class="muted" id="for-you-meta"></p>
@@ -360,7 +372,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
 
       <div class="section" id="agent-block">
         <h2>Как бы поступил агент</h2>
-        <p class="sec-help">Порядок проверки. Не «покупай / продавай». Не ИИР.</p>
+        <p class="sec-help">Три шага: что проверить сейчас → что сделать потом → чего ждать. Не «покупай / продавай». Не ИИР.</p>
         <p id="agent-summary">—</p>
         <table class="facts" id="agent-facts"><tbody></tbody></table>
         <ul class="list" id="agent-scenarios"></ul>
@@ -368,7 +380,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
 
       <div class="section" id="trust-block">
         <h2>Почему этому можно верить</h2>
-        <p class="sec-help">Источник, проверка цитаты, кто назначил уровень.</p>
+        <p class="sec-help">Откуда событие, нашлась ли цитата в тексте программой, кто поставил важность (правила, не модель).</p>
         <table class="facts" id="trust-facts"><tbody></tbody></table>
       </div>
 
@@ -389,8 +401,8 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
         <p class="sec-help">Точный текст запроса. Скрывать нельзя — жюри и банк видят вход.</p>
         <p class="muted" id="llm-meta"></p>
         <div class="prompt-box" id="llm-prompt">—</div>
-        <p class="muted" style="margin-top:12px">Короткие вопросы. Клик копирует текст и открывает ассистента:</p>
-        <ul class="list" id="llm-suggestions"></ul>
+        <p class="muted" style="margin-top:12px">Три готовых вопроса ассистенту. Клик копирует текст и открывает ассистента:</p>
+        <ul class="list" id="llm-suggestions" hidden></ul>
         <div class="ask-list" id="ask-list"></div>
       </div>
 
@@ -430,8 +442,8 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
       </div>
       <div class="card">
         <b>Конвейер</b>
-        <p class="sub">GetBondEvents → уровень правилами (D/TD = red) → цитата кодом → «для вас» → CTA.</p>
-        <p class="sub">Пуш на экране эмулирован. События и уровни — не мок.</p>
+        <p class="sub">Событие из API банка → важность по правилам (коды невыплаты D/TD = красный/Важно) → цитату ищет программа в тексте (не ИИ) → цифры из портфеля/Избранного → кнопка в бумагу.</p>
+        <p class="sub">Пуш-сообщение на экране нарисовано. События и уровни важности — живые, не мок.</p>
       </div>
       <div class="card">
         <b>Журнал сигналов</b>
@@ -479,8 +491,12 @@ function copyText(t){
   return Promise.reject();
 }
 function show(id){
+  var prev=document.querySelector(".screen.on");
+  var changing=!prev||prev.id!==id;
   document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
-  window.scrollTo(0,0);
+  // Скролл наверх только при смене экрана (пуш ↔ разбор). На шагах гида внутри одного экрана — нельзя.
+  if(changing) window.scrollTo({top:0,left:0,behavior:"auto"});
+  return changing;
 }
 function affecting(){
   return posts.filter(function(c){return c.affects!==false && c.verified && c.level!=="info" && c.event_type && c.event_type!=="none"});
@@ -546,8 +562,13 @@ function paintPush(){
   var c=current();if(!c)return;
   $("#push-title").textContent=c.push_title||("Радар · $"+(c.ticker||"BOND"));
   $("#push-body").textContent=c.push_body||((c.headline||c.what_happened||"")+" Открыть разбор.");
-  $("#push-when").textContent=(fmtDate(c.source_date)||"время API")+" · пуш эмулирован";
+  $("#push-when").textContent=(fmtDate(c.source_date)||"время API")+" · пуш-сообщение эмулировано";
 }
+var ASK_LABELS=[
+  "1. Объясни, что случилось",
+  "2. Какие сроки смотреть",
+  "3. Что ещё проверить официально"
+];
 function paintPost(){
   var c=current();if(!c)return;
   var when=fmtDate(c.source_date)||"—";
@@ -562,8 +583,8 @@ function paintPost(){
   $("#lead").textContent=c.what_happened||c.headline||"";
   $("#quote").textContent=c.quote?("«"+c.quote+"»"):"Цитату подтвердить не удалось — открой документ сам.";
   $("#quote-meta").textContent=c.verified
-    ?"Цитата найдена кодом в тексте события. Уровень — правила (D/TD → red), не LLM."
-    :"Без проверенной цитаты сигнала не было бы. Смотри исходный документ.";
+    ?"Цитату нашла программа в тексте события (совпадение строки). Важность — фиксированные правила: коды невыплаты D/TD = красный/Важно. Не догадка модели."
+    :"Без совпадения цитаты в тексте события сигнала не было бы. Смотри исходный документ.";
 
   var fy=c.for_you||c.position_text||"";
   $("#for-you").textContent=fy||"В проде цифры позиции подставит банк из портфеля. Здесь — только если есть данные.";
@@ -584,22 +605,22 @@ function paintPost(){
   }
   fillFacts("#holder-facts", holderRows);
   if(hp.demo){
-    $("#for-you-meta").textContent="Позиция — демо-цифры. Уровень сигнала всё равно от правил API.";
+    $("#for-you-meta").textContent="Цифры позиции — демо. Важность сигнала всё равно от правил, не от модели.";
   } else if(hp.in_favorites&&!hp.in_portfolio){
-    $("#for-you-meta").textContent="Источник: GetFavorites. Уровень — правила, не LLM.";
+    $("#for-you-meta").textContent="Бумага в Избранном (боевой API). Важность — правила, не модель.";
   } else if(c.for_you_source==="llm"){
-    $("#for-you-meta").textContent="Текст блока собрала модель по фактам. Уровень — правила (D/TD → red).";
+    $("#for-you-meta").textContent="Текст блока собрала модель по фактам. Важность — правила (D/TD = Важно), не модель.";
   } else {
-    $("#for-you-meta").textContent="Текст блока — правила / расчёт. Уровень — правила.";
+    $("#for-you-meta").textContent="Текст блока — правила / расчёт. Важность — правила.";
   }
 
   var aa=c.agent_assessment||{};
   $("#agent-summary").textContent=aa.summary||"Не ИИР: порядок проверки, не «покупай / продавай».";
   fillFacts("#agent-facts",[
-    aa.first_step?{k:"Сначала",v:aa.first_step}:null,
-    aa.next_step?{k:"Потом",v:aa.next_step}:null,
-    aa.watchlist?{k:"Наблюдение",v:aa.watchlist}:null,
-    aa.position_context?{k:"Контекст",v:aa.position_context}:null,
+    aa.first_step?{k:"Сейчас проверить",v:aa.first_step}:null,
+    aa.next_step?{k:"Потом сделать",v:aa.next_step}:null,
+    aa.watchlist?{k:"Ждать / следить",v:aa.watchlist}:null,
+    aa.position_context?{k:"Контекст позиции",v:aa.position_context}:null,
     (aa.unknowns&&aa.unknowns[0])?{k:"Неясно",v:aa.unknowns.join("; ")}:null
   ].filter(Boolean));
   fillList("#agent-scenarios", aa.scenarios||[]);
@@ -607,9 +628,9 @@ function paintPost(){
   var tr=c.trust_report||{};
   fillFacts("#trust-facts",[
     tr.source_type?{k:"Источник",v:tr.source_type}:null,
-    {k:"Цитата",v:tr.quote_checked?"проверена кодом":"не подтверждена"},
+    {k:"Цитата",v:tr.quote_checked?"найдена программой в тексте события":"не подтверждена"},
     tr.evidence_count!=null?{k:"Фактов",v:String(tr.evidence_count)}:null,
-    {k:"Уровень",v:"правила + код D/TD · не LLM"},
+    {k:"Важность",v:"фиксированные правила (D/TD = Важно), не модель"},
     tr.limitations?{k:"Лимит",v:tr.limitations}:null
   ].filter(Boolean));
 
@@ -637,15 +658,14 @@ function paintPost(){
 
   var prompt=c.assistant_prompt||"";
   $("#llm-prompt").textContent=prompt||"Промпт для этого кейса не собран.";
-  $("#llm-meta").textContent=prompt?"Поле assistant_prompt. Кнопка копирует текст и открывает ассистента.":"";
-  fillList("#llm-suggestions", c.assistant_suggestions||[]);
+  $("#llm-meta").textContent=prompt?"Точный текст запроса в модель. Кнопка копирует и открывает ассистента.":"";
   $("#ask").onclick=function(){
     copyText(prompt).then(function(){toast("Промпт скопирован")}).catch(function(){});
     window.open(aliceUrl(prompt),"_blank","noopener");
   };
   var askList=$("#ask-list");askList.textContent="";
   (c.assistant_suggestions||[]).forEach(function(q,i){
-    askList.appendChild(assistantButton("Вопрос "+(i+1), q));
+    askList.appendChild(assistantButton(ASK_LABELS[i]||("Вопрос "+(i+1)), q));
   });
 
   $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
@@ -681,15 +701,15 @@ function paintPost(){
   }
 }
 
-var demoStep=0, demoActive=false;
+var demoStep=0, demoActive=false, coachPlaceTimer=0;
 var demoSteps=[
-  {title:"Пуш",text:"Что: алерт по твоей бумаге. Зачем: не мониторить рынок. Как: только red/yellow + цитата. Пуш эмулирован.",screen:"screen-push",hl:"#push-phone",auto:false},
-  {title:"Открыть",text:"Клик → личный разбор. Не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
-  {title:"Факт",text:"Что: цитата из GetBondEvents. Зачем: сверка. Как: код ищет совпадение; без него сигнала нет.",screen:"screen-post",hl:"#quote",auto:false},
-  {title:"Для тебя",text:"Что: позиция / Избранное. Зачем: понять масштаб. Демо-цифры помечены явно.",screen:"screen-post",hl:"#for-you-block",auto:false},
-  {title:"Агент",text:"Что: порядок проверки. Зачем: не путать с ИИР и советом «продай».",screen:"screen-post",hl:"#agent-block",auto:false},
-  {title:"Промпт",text:"Что: точный текст в модель. Зачем: банку и жюри видно вход. Скрывать нельзя.",screen:"screen-post",hl:"#llm-block",auto:false},
-  {title:"Дальше",text:"Что: открыть бумагу. Зачем: следующий шаг в приложении. Не ИИР.",screen:"screen-post",hl:"#open-bond",auto:false}
+  {title:"Пуш-сообщение",text:"Уведомление на телефон по твоей бумаге. Только важное/внимание + цитата из текста события. На демо нарисовано; событие живое.",screen:"screen-push",hl:"#push-phone",auto:false},
+  {title:"Открыть разбор",text:"Нажми пуш-сообщение → личный разбор. Это не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
+  {title:"Цитата из события",text:"Дословная фраза из текста события. Её ищет программа (совпадение строки). Без совпадения сигнала нет. ИИ цитату не сочиняет.",screen:"screen-post",hl:"#quote",auto:false},
+  {title:"Масштаб для тебя",text:"Сколько бумаг / какая доля — из портфеля или Избранного. Демо-цифры помечены явно.",screen:"screen-post",hl:"#for-you-block",auto:false},
+  {title:"Шаги агента",text:"Сейчас проверить → потом сделать → ждать/следить. Не совет «продай» и не ИИР.",screen:"screen-post",hl:"#agent-block",auto:false},
+  {title:"Текст в модель",text:"Точный запрос, который уходит в LLM. Банку и жюри видно вход целиком. Скрывать нельзя.",screen:"screen-post",hl:"#llm-block",auto:false},
+  {title:"Дальше в приложении",text:"Открыть карточку бумаги и сверить дату выплаты. Решение всегда за тобой. Не ИИР.",screen:"screen-post",hl:"#open-bond",auto:false}
 ];
 function clearHL(){document.querySelectorAll(".hl-pulse").forEach(function(n){n.classList.remove("hl-pulse")})}
 function preferCase(tickers){
@@ -700,48 +720,128 @@ function preferCase(tickers){
     }
   }
 }
+function coachMetrics(box){
+  return {
+    w:box.offsetWidth||Math.min(400,window.innerWidth-28),
+    h:box.offsetHeight||160,
+    vw:window.innerWidth,
+    vh:window.innerHeight,
+    bar:48,
+    gap:12,
+    margin:14
+  };
+}
+function placeCoachNear(el){
+  var box=$("#coach");
+  var m=coachMetrics(box);
+  var left, top;
+  if(!el){
+    left=(m.vw-m.w)/2;
+    top=Math.max(m.bar+m.margin,(m.vh-m.h)*0.38);
+  } else {
+    var r=el.getBoundingClientRect();
+    left=Math.min(Math.max(m.margin, r.left+(r.width-m.w)/2), m.vw-m.w-m.margin);
+    var below=r.bottom+m.gap;
+    var above=r.top-m.h-m.gap;
+    if(below+m.h<=m.vh-m.margin) top=below;
+    else if(above>=m.bar+m.margin) top=above;
+    else top=Math.max(m.bar+m.margin, Math.min((m.vh-m.h)/2, m.vh-m.h-m.margin));
+  }
+  box.style.left=Math.round(left)+"px";
+  box.style.top=Math.round(top)+"px";
+  box.style.transform="none";
+}
+function needsNudge(el, coachH){
+  if(!el) return false;
+  var r=el.getBoundingClientRect();
+  var vh=window.innerHeight, bar=48, pad=16;
+  var inView=r.top>=bar+pad && r.bottom<=vh-pad;
+  var roomBelow=vh-r.bottom >= coachH+28;
+  var roomAbove=r.top-bar >= coachH+28;
+  return !(inView && (roomBelow||roomAbove));
+}
+function nudgeToTarget(el, coachH){
+  if(!el||!needsNudge(el, coachH)) return false;
+  var r=el.getBoundingClientRect();
+  var vh=window.innerHeight, bar=48;
+  // Держим блок в верхней трети — место под плашку гида в центре зрения
+  var desired=bar+Math.min(vh*0.16, 110);
+  var delta=r.top-desired;
+  if(Math.abs(delta)<28) return false;
+  window.scrollBy({top:delta, left:0, behavior:"smooth"});
+  return true;
+}
+function hideCoachUi(){
+  clearTimeout(coachPlaceTimer);
+  clearHL();
+  var box=$("#coach");
+  var scrim=$("#coach-scrim");
+  box.classList.remove("on","fresh");
+  box.style.left="";box.style.top="";box.style.transform="";
+  if(scrim){scrim.classList.remove("on");scrim.hidden=true}
+  document.body.classList.remove("coach-open");
+}
 function paintCoach(){
   var box=$("#coach");
-  if(!demoActive){
-    box.classList.remove("on");clearHL();
-    document.body.classList.remove("coach-open");
-    return;
-  }
-  document.body.classList.add("coach-open");
+  var scrim=$("#coach-scrim");
+  if(!demoActive){hideCoachUi();return}
   var s=demoSteps[demoStep];
   if(!s){stopDemo();return}
+  var wasOn=box.classList.contains("on");
+  document.body.classList.add("coach-open");
+  if(scrim){scrim.hidden=false;scrim.classList.add("on")}
   $("#coach-title").textContent=s.title;
   $("#coach-text").textContent=s.text;
   $("#coach-n").textContent=(demoStep+1)+" / "+demoSteps.length;
   $("#coach-go").textContent=demoStep===demoSteps.length-1?"Готово":"Дальше";
+
+  var prev=document.querySelector(".screen.on");
+  var screenChanged=!prev||prev.id!==s.screen;
   show(s.screen);
-  if(s.screen==="screen-post") paintPost();
-  if(s.screen==="screen-push") paintPush();
+  // Перерисовка контента только при смене экрана — иначе «перезагрузка» на каждом Далее
+  if(screenChanged){
+    if(s.screen==="screen-post") paintPost();
+    if(s.screen==="screen-push") paintPush();
+  }
+
   clearHL();
   var el=s.hl?document.querySelector(s.hl):null;
-  if(el){
-    el.classList.add("hl-pulse");
-    try{el.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
-  }
+  if(el) el.classList.add("hl-pulse");
+
   box.classList.add("on");
+  box.classList.toggle("fresh", !wasOn);
+  // Сначала показать плашку, потом мягко подвинуть скролл и якорь
+  placeCoachNear(null);
+  clearTimeout(coachPlaceTimer);
+  function finishPlace(){
+    placeCoachNear(el);
+    if(el) el.classList.add("hl-pulse");
+  }
+  var m=coachMetrics(box);
+  var scrolled=nudgeToTarget(el, m.h);
+  if(scrolled){
+    coachPlaceTimer=setTimeout(finishPlace, 280);
+  } else {
+    finishPlace();
+  }
 }
 function startDemo(){
   preferCase(["СИБСУЛЬФУР","SIB","УРОЖАЙ","МОНОПОЛИ"]);
   demoActive=true;demoStep=0;
   var picker=$("#case-picker");
   if(picker) picker.querySelectorAll("button").forEach(function(b,idx){b.classList.toggle("on",idx===cur)});
-  paintPush();paintPost();show("screen-push");paintCoach();
+  paintPush();paintPost();
+  show("screen-push");
+  paintCoach();
 }
 function stopDemo(){
-  demoActive=false;demoStep=0;clearHL();
-  $("#coach").classList.remove("on");
-  document.body.classList.remove("coach-open");
+  demoActive=false;demoStep=0;
+  hideCoachUi();
 }
 function nextDemo(){
-  var s=demoSteps[demoStep];
-  if(s&&s.auto==="push"){paintPost();show("screen-post")}
   if(demoStep>=demoSteps.length-1){stopDemo();toast("Гид выключен");return}
-  demoStep++;paintCoach();
+  demoStep++;
+  paintCoach();
 }
 function boot(list){
   posts=(list||[]).filter(function(c){return c.event_type&&c.event_type!=="none"});
@@ -776,8 +876,12 @@ function boot(list){
   }
   paintPush();paintPost();
   $("#push-card").onclick=function(){
+    if(demoActive&&demoSteps[demoStep]&&demoSteps[demoStep].auto==="push"){
+      demoStep++;
+      paintCoach();
+      return;
+    }
     paintPost();show("screen-post");
-    if(demoActive&&demoSteps[demoStep]&&demoSteps[demoStep].auto==="push"){demoStep++;paintCoach()}
   };
   $("#back-push").onclick=function(){show("screen-push")};
   $("#demo-start").onclick=startDemo;
