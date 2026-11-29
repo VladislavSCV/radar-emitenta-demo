@@ -86,6 +86,8 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
 .muted{color:var(--mute);font-size:13px}
 .list{margin:0;padding-left:18px}
 .list li{margin:4px 0}
+.ask-list{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.ask-item{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12px}
 .facts{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
 .facts th,.facts td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top;text-align:left}
 .facts th{width:38%;color:var(--mute);font-weight:600}
@@ -182,6 +184,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
           <button class="btn ghost" id="open-bond" type="button">Открыть бумагу</button>
           <button class="btn ghost" id="open-port" type="button">Портфель</button>
         </div>
+        <div class="ask-list" id="ask-list"></div>
       </div>
       <div class="callout">
         <b id="thread-title">Общее обсуждение события</b>
@@ -300,6 +303,14 @@ function fillFacts(id, items){
     tr.appendChild(th);tr.appendChild(td);tb.appendChild(tr);
   });
 }
+function assistantButton(label, prompt){
+  var b=document.createElement("button");b.type="button";b.className="ask-item";b.textContent=label;
+  b.onclick=function(){
+    copyText(prompt).then(function(){toast("Вопрос скопирован")}).catch(function(){});
+    window.open(aliceUrl(prompt),"_blank","noopener");
+  };
+  return b;
+}
 function paintPost(){
   var c=current();if(!c)return;
   $("#when").textContent=(fmtDate(c.source_date)||"сегодня")+" · по бумаге из Избранного";
@@ -367,6 +378,10 @@ function paintPost(){
     copyText(p).then(function(){toast("Вопрос скопирован")}).catch(function(){});
     window.open(aliceUrl(p),"_blank","noopener");
   };
+  var askList=$("#ask-list");askList.textContent="";
+  (c.assistant_suggestions||[]).forEach(function(q, i){
+    askList.appendChild(assistantButton("Вопрос "+(i+1), q));
+  });
   $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
   $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
   var ms=mySignalsSummary();
@@ -382,6 +397,16 @@ function paintPost(){
   $("#thread-title").textContent=th.title||"Общее обсуждение события";
   $("#thread-sub").textContent=th.subtitle||"Персональный верх поста у каждого свой, обсуждение общее.";
   $("#thread-privacy").textContent=th.privacy||"Позиции и суммы не показываются автоматически.";
+  var comments=$("#post .comments"); 
+  comments.querySelectorAll(".dyn-comment").forEach(function(n){n.remove()});
+  (th.comments||[]).forEach(function(text, i){
+    var row=document.createElement("div");row.className="comment dyn-comment";
+    var ava=document.createElement("div");ava.className="ava";ava.style.width="28px";ava.style.height="28px";ava.style.fontSize="11px";ava.textContent=i===0?"Д":"О";
+    var bubble=document.createElement("div");bubble.className="bubble";
+    var bold=document.createElement("b");bold.textContent=i===0?"держатель_MGKL":"oblig_man";
+    bubble.appendChild(bold);bubble.appendChild(document.createTextNode(text));
+    row.appendChild(ava);row.appendChild(bubble);comments.appendChild(row);
+  });
 }
 function boot(list){
   posts=(list||[]).filter(function(c){return c.event_type&&c.event_type!=="none"});
