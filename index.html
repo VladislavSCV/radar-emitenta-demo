@@ -494,8 +494,8 @@ function show(id){
   var prev=document.querySelector(".screen.on");
   var changing=!prev||prev.id!==id;
   document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
-  // Скролл наверх только при смене экрана (пуш ↔ разбор). На шагах гида внутри одного экрана — нельзя.
-  if(changing) window.scrollTo({top:0,left:0,behavior:"auto"});
+  // Скролл наверх только при смене экрана вне гида. В DEMO гид сам мягко подводит цель — scrollTo(0,0) дёргает.
+  if(changing && !demoActive) window.scrollTo({top:0,left:0,behavior:"auto"});
   return changing;
 }
 function affecting(){
@@ -701,7 +701,7 @@ function paintPost(){
   }
 }
 
-var demoStep=0, demoActive=false, coachPlaceTimer=0;
+var demoStep=0, demoActive=false;
 var demoSteps=[
   {title:"Пуш-сообщение",text:"Уведомление на телефон по твоей бумаге. Только важное/внимание + цитата из текста события. На демо нарисовано; событие живое.",screen:"screen-push",hl:"#push-phone",auto:false},
   {title:"Открыть разбор",text:"Нажми пуш-сообщение → личный разбор. Это не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
@@ -720,59 +720,23 @@ function preferCase(tickers){
     }
   }
 }
-function coachMetrics(box){
-  return {
-    w:box.offsetWidth||Math.min(400,window.innerWidth-28),
-    h:box.offsetHeight||160,
-    vw:window.innerWidth,
-    vh:window.innerHeight,
-    bar:48,
-    gap:12,
-    margin:14
-  };
-}
-function placeCoachNear(el){
+function centerCoach(){
   var box=$("#coach");
-  var m=coachMetrics(box);
-  var left, top;
-  if(!el){
-    left=(m.vw-m.w)/2;
-    top=Math.max(m.bar+m.margin,(m.vh-m.h)*0.38);
-  } else {
-    var r=el.getBoundingClientRect();
-    left=Math.min(Math.max(m.margin, r.left+(r.width-m.w)/2), m.vw-m.w-m.margin);
-    var below=r.bottom+m.gap;
-    var above=r.top-m.h-m.gap;
-    if(below+m.h<=m.vh-m.margin) top=below;
-    else if(above>=m.bar+m.margin) top=above;
-    else top=Math.max(m.bar+m.margin, Math.min((m.vh-m.h)/2, m.vh-m.h-m.margin));
-  }
-  box.style.left=Math.round(left)+"px";
-  box.style.top=Math.round(top)+"px";
-  box.style.transform="none";
+  // CSS: left 50% / top 42% / translate(-50%,-50%) — плашка всегда по центру экрана
+  box.style.left="";
+  box.style.top="";
+  box.style.transform="";
 }
-function needsNudge(el, coachH){
+function softRevealTarget(el){
   if(!el) return false;
   var r=el.getBoundingClientRect();
-  var vh=window.innerHeight, bar=48, pad=16;
-  var inView=r.top>=bar+pad && r.bottom<=vh-pad;
-  var roomBelow=vh-r.bottom >= coachH+28;
-  var roomAbove=r.top-bar >= coachH+28;
-  return !(inView && (roomBelow||roomAbove));
-}
-function nudgeToTarget(el, coachH){
-  if(!el||!needsNudge(el, coachH)) return false;
-  var r=el.getBoundingClientRect();
-  var vh=window.innerHeight, bar=48;
-  // Держим блок в верхней трети — место под плашку гида в центре зрения
-  var desired=bar+Math.min(vh*0.16, 110);
-  var delta=r.top-desired;
-  if(Math.abs(delta)<28) return false;
-  window.scrollBy({top:delta, left:0, behavior:"smooth"});
+  var vh=window.innerHeight, bar=48, pad=20;
+  // Цель видна в «окне» под/над центрированной плашкой — не трогаем скролл
+  if(r.top>=bar+pad && r.bottom<=vh-pad) return false;
+  try{el.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"})}catch(e){}
   return true;
 }
 function hideCoachUi(){
-  clearTimeout(coachPlaceTimer);
   clearHL();
   var box=$("#coach");
   var scrim=$("#coach-scrim");
@@ -810,20 +774,9 @@ function paintCoach(){
 
   box.classList.add("on");
   box.classList.toggle("fresh", !wasOn);
-  // Сначала показать плашку, потом мягко подвинуть скролл и якорь
-  placeCoachNear(null);
-  clearTimeout(coachPlaceTimer);
-  function finishPlace(){
-    placeCoachNear(el);
-    if(el) el.classList.add("hl-pulse");
-  }
-  var m=coachMetrics(box);
-  var scrolled=nudgeToTarget(el, m.h);
-  if(scrolled){
-    coachPlaceTimer=setTimeout(finishPlace, 280);
-  } else {
-    finishPlace();
-  }
+  centerCoach();
+  // Плашка по центру; цель лишь мягко доводим в кадр (без scrollTo(0,0))
+  softRevealTarget(el);
 }
 function startDemo(){
   preferCase(["СИБСУЛЬФУР","SIB","УРОЖАЙ","МОНОПОЛИ"]);
