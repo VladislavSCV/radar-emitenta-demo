@@ -41,22 +41,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
 .demo-bar .ghost{background:transparent;color:#f2f2f2;border:1px solid rgba(255,255,255,.22)}
 
 .coach{
-  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);
-  width:min(460px,calc(100% - 20px));z-index:40;
-  background:#111318;color:#f5f5f7;border-radius:18px;padding:14px;
-  box-shadow:0 18px 50px rgba(0,0,0,.35);display:none;
+  position:fixed;left:50%;bottom:max(12px, env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:min(440px,calc(100% - 20px));z-index:40;
+  background:#111318;color:#f5f5f7;border-radius:16px;padding:13px 14px;
+  box-shadow:0 16px 44px rgba(0,0,0,.32);display:none;
 }
-.coach.on{display:block;animation:coachIn .22s ease}
+.coach.on{display:block;animation:coachIn .2s ease}
 @keyframes coachIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-.coach b{display:block;font-size:14px;margin:0 0 4px}
-.coach p{margin:0 0 12px;font-size:13px;color:#c3c7cf;line-height:1.4}
+.coach b{display:block;font-size:14px;margin:0 0 3px}
+.coach p{margin:0 0 11px;font-size:13px;color:#c3c7cf;line-height:1.4}
 .coach .row{display:flex;gap:8px;align-items:center}
 .coach .n{margin-left:auto;font-size:11px;color:#8b909a}
 .coach .go{
-  background:var(--acc);color:#111;border:0;border-radius:12px;
-  min-height:44px;padding:0 16px;font-weight:800;
+  background:var(--acc);color:#111;border:0;border-radius:11px;
+  min-height:42px;padding:0 15px;font-weight:800;
 }
-.coach .skip{background:none;border:0;color:#8b909a;font-size:12px;min-height:44px;padding:0 8px}
+.coach .skip{background:none;border:0;color:#8b909a;font-size:12px;min-height:42px;padding:0 8px}
 .hl-pulse{outline:3px solid var(--acc);outline-offset:3px;border-radius:14px;animation:pulseOut 1.3s ease infinite}
 @keyframes pulseOut{0%,100%{outline-color:rgba(255,221,45,.95)}50%{outline-color:rgba(255,221,45,.3)}}
 
@@ -95,8 +96,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
 .push-card b{display:block;font-size:13px;font-weight:700}
 .push-card .body{display:block;font-size:13px;color:#c9ccd3;margin-top:3px;line-height:1.35}
 .push-card small{display:block;color:#8b909a;font-size:11px;margin-top:6px}
-.hint{text-align:center;color:var(--mute);font-size:13px;margin:14px 0 0;line-height:1.4}
-.hint b{color:var(--ink);font-weight:600}
+.hint{text-align:left;color:var(--mute);font-size:13px;margin:16px 0 0;line-height:1.45}
+.hint b{color:var(--ink);font-weight:700}
+.hint .line{display:block;margin:2px 0}
 
 .topbar{
   background:#fff;border-bottom:1px solid var(--line);
@@ -114,19 +116,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
 
 .wrap{
   max-width:1100px;margin:0 auto;padding:16px;
-  display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;
+  display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:16px;align-items:start;
 }
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px}}
 
-.card{background:var(--card);border-radius:var(--radius);padding:22px 22px 20px;box-shadow:var(--shadow)}
-.side .card{margin-bottom:12px;padding:16px}
-.side b{display:block;font-size:14px}
-.side .sub{font-size:12px;color:var(--mute);margin:8px 0 0;line-height:1.45}
-.side .sub + .sub{margin-top:6px}
+.card{background:var(--card);border-radius:var(--radius);padding:20px 20px 18px;box-shadow:var(--shadow)}
+.side .card{margin-bottom:12px;padding:14px 15px}
+.side b{display:block;font-size:13px;letter-spacing:-.01em}
+.side .sub{font-size:12px;color:var(--mute);margin:7px 0 0;line-height:1.45}
+.side .sub strong{color:var(--ink);font-weight:700}
+.side .sub + .sub{margin-top:5px}
 
 .back{
-  border:0;background:none;color:var(--link);padding:0;margin:0 0 14px;
-  font-weight:600;min-height:44px;display:inline-flex;align-items:center;
+  border:0;background:none;color:var(--link);padding:0;margin:0 0 12px;
+  font-weight:600;min-height:40px;display:inline-flex;align-items:center;
 }
 
 .signal-head{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
@@ -135,7 +138,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
   display:grid;place-items:center;font-weight:800;flex:none;font-size:14px;
 }
 .signal-head .name{font-weight:700;font-size:15px}
-.signal-head .meta{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
+.signal-head .meta{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.35}
 
 .title-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .badge{
@@ -145,27 +148,27 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
 .badge.red{background:#fde8ea;color:var(--red)}
 .badge.yellow{background:#fff6d9;color:var(--yel)}
 .badge.info{background:#eaf3ff;color:#175cd3}
-h1{font-size:clamp(22px,3.2vw,28px);line-height:1.2;margin:0 0 10px;letter-spacing:-.03em;font-weight:800}
+h1{font-size:clamp(22px,3.2vw,28px);line-height:1.2;margin:0 0 8px;letter-spacing:-.03em;font-weight:800}
 .lead{font-weight:600;font-size:16px;margin:0 0 4px;line-height:1.4}
-.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .pill{
   display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
   background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mute);font-weight:600;
 }
 .pill strong{color:var(--ink);font-weight:700}
 
-.section{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line)}
-.section:first-of-type{margin-top:8px}
-.section h2{font-size:16px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+.section{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.section:first-of-type{margin-top:6px}
+.section h2{font-size:15px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
 .quote{
   margin:0;padding:12px 14px;border-left:3px solid var(--acc);
-  background:var(--soft);border-radius:0 12px 12px 0;font-size:14px;line-height:1.45;
+  background:var(--soft);border-radius:0 10px 10px 0;font-size:14px;line-height:1.45;
 }
 .muted{color:var(--mute);font-size:13px;line-height:1.4}
 .section > .muted{margin:8px 0 0}
 
 .facts{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 0}
-.facts th,.facts td{border-top:1px solid var(--line);padding:10px 6px;vertical-align:top;text-align:left}
+.facts th,.facts td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:top;text-align:left}
 .facts th{width:36%;color:var(--mute);font-weight:600}
 .list{margin:8px 0 0;padding-left:18px}
 .list li{margin:6px 0;line-height:1.4}
@@ -183,11 +186,11 @@ h1{font-size:clamp(22px,3.2vw,28px);line-height:1.2;margin:0 0 10px;letter-spaci
 }
 .ask-item:hover{border-color:#c9ced6}
 
-.callout{background:var(--soft);border-radius:14px;padding:16px;margin:22px 0 0}
+.callout{background:var(--soft);border-radius:14px;padding:15px;margin:20px 0 0}
 .callout b{display:block;margin:0 0 6px;font-size:14px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .btn{
-  border:0;border-radius:12px;padding:0 16px;font-weight:700;
+  border:0;border-radius:12px;padding:0 15px;font-weight:700;
   min-height:44px;display:inline-flex;align-items:center;justify-content:center;
 }
 .btn.main{background:var(--acc);color:var(--accink)}
@@ -215,8 +218,8 @@ details.callout summary::-webkit-details-marker{display:none}
   display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;
 }
 .cinput input{
-  flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;
-  background:#fff;min-height:44px;font:inherit;color:var(--mute);
+  flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;
+  min-height:44px;font:inherit;color:var(--mute);
 }
 .comment{display:flex;gap:8px;margin:10px 0;align-items:flex-start}
 .comment .ava{
@@ -235,16 +238,22 @@ details.callout summary::-webkit-details-marker{display:none}
   opacity:0;transition:.2s;z-index:50;pointer-events:none;
 }
 .toast.show{opacity:1}
-body.coach-open{--coach-h:140px}
+body.coach-open{--coach-h:148px}
 body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
+@media(max-width:480px){
+  .card{padding:16px 14px 14px;border-radius:14px}
+  .topbar,.subnav{padding-left:14px;padding-right:14px}
+  .actions{flex-direction:column;align-items:stretch}
+  .btn{width:100%;justify-content:center}
+}
 </style>
 </head>
 <body>
 <div class="demo-bar" id="demo-bar">
-  <span class="left">Радар · оболочка демо · ядро = API + правила</span>
+  <span class="left">Демо-оболочка · ядро = API + правила</span>
   <span class="right">
     <a class="ghost" href="learn.html">Обучение</a>
-    <button type="button" class="primary" id="demo-start">ДЕМО</button>
+    <button type="button" class="primary" id="demo-start">Гид</button>
   </span>
 </div>
 
@@ -254,7 +263,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
   <div class="row">
     <button class="skip" type="button" id="coach-skip">Закрыть</button>
     <span class="n" id="coach-n"></span>
-    <button class="go" type="button" id="coach-go">Далее</button>
+    <button class="go" type="button" id="coach-go">Дальше</button>
   </div>
 </div>
 
@@ -276,7 +285,11 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
           </div>
         </button>
       </div>
-      <p class="hint" id="push-hint"><b>Что:</b> личный алерт по Избранному.<br><b>Зачем:</b> не ловить своё в общей ленте.<br><b>Как:</b> клик → разбор. Пуш на экране эмулирован.</p>
+      <p class="hint" id="push-hint">
+        <span class="line"><b>Что:</b> личный алерт по Избранному.</span>
+        <span class="line"><b>Зачем:</b> не ловить своё в общей ленте.</span>
+        <span class="line"><b>Как:</b> клик → разбор. Пуш на экране эмулирован.</span>
+      </p>
     </div>
   </div>
 </section>
@@ -311,7 +324,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
       <p class="lead" id="lead">—</p>
       <div class="meta-row">
         <span class="pill" id="time-pill">Время API: —</span>
-        <span class="pill" id="scope-pill">Только вам</span>
+        <span class="pill" id="scope-pill">Только тебе</span>
       </div>
 
       <div class="section">
@@ -326,7 +339,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
       </div>
 
       <div class="section" id="for-you-block">
-        <h2>Что это значит для вас</h2>
+        <h2>Что это значит для тебя</h2>
         <p id="for-you">—</p>
         <table class="facts" id="holder-facts"><tbody></tbody></table>
         <p class="muted" id="for-you-meta"></p>
@@ -356,26 +369,26 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
 
       <div class="section" id="llm-block">
         <h2>Что уходит в нейросеть</h2>
-        <p class="muted">Точный текст запроса к модели / ассистенту. Скрывать за кнопкой нельзя — жюри видит вход.</p>
+        <p class="muted">Точный текст запроса к модели. Не прячем — жюри видит вход.</p>
         <p class="muted" id="llm-meta"></p>
         <div class="prompt-box" id="llm-prompt">—</div>
-        <p class="muted" style="margin-top:12px">Короткие вопросы (по клику — тот же текст в модель):</p>
+        <p class="muted" style="margin-top:12px">Короткие вопросы — по клику тот же текст уходит в модель:</p>
         <ul class="list" id="llm-suggestions"></ul>
         <div class="ask-list" id="ask-list"></div>
       </div>
 
       <div class="callout">
-        <b>Следующий шаг</b>
-        <p class="muted" style="margin:0">Открыть бумагу → сверить дату выплаты. Промпт модели — блок выше. Не ИИР.</p>
+        <b>Дальше</b>
+        <p class="muted" style="margin:0">Открыть бумагу → сверить дату выплаты. Промпт — блок выше. Не ИИР.</p>
         <div class="actions">
           <button class="btn main" id="open-bond" type="button">Открыть бумагу</button>
-          <button class="btn ghost" id="ask" type="button">Отправить основной промпт</button>
-          <button class="btn ghost" id="open-port" type="button">Портфель</button>
+          <button class="btn ghost" id="ask" type="button">Скопировать промпт</button>
+          <button class="btn ghost" id="open-port" type="button">В портфель</button>
         </div>
       </div>
 
       <div class="chips" id="chips"></div>
-      <p class="disc">Не индивидуальная инвестиционная рекомендация. Решение всегда за вами.</p>
+      <p class="disc">Не индивидуальная инвестиционная рекомендация. Решение всегда за тобой.</p>
 
       <details class="callout" id="thread-fold">
         <summary><span id="thread-title">Общие комментарии по событию</span></summary>
@@ -394,14 +407,14 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
     <aside class="side">
       <div class="card">
         <b>Личный сигнал, не канал</b>
-        <p class="sub"><b>Что:</b> разбор под ваши бумаги (Избранное / портфель).</p>
-        <p class="sub"><b>Зачем:</b> не искать своё в ленте «для всех».</p>
-        <p class="sub"><b>Общее:</b> только комментарии внизу — без сумм.</p>
+        <p class="sub"><strong>Что:</strong> разбор под твои бумаги (Избранное / портфель).</p>
+        <p class="sub"><strong>Зачем:</strong> не искать своё в ленте «для всех».</p>
+        <p class="sub"><strong>Общее:</strong> только комментарии внизу — без сумм.</p>
       </div>
       <div class="card">
-        <b>Конвейер (прод-логика)</b>
-        <p class="sub">GetBondEvents → уровень правилами (D/TD=red) → цитата кодом → «для вас» → CTA.</p>
-        <p class="sub">Пуш на экране эмулирован. События/уровни — не мок.</p>
+        <b>Конвейер</b>
+        <p class="sub">GetBondEvents → уровень правилами (D/TD = red) → цитата кодом → «для вас» → CTA.</p>
+        <p class="sub">Пуш на экране эмулирован. События и уровни — не мок.</p>
       </div>
       <div class="card">
         <b>Журнал сигналов</b>
@@ -507,7 +520,7 @@ function assistantButton(label, prompt){
   var b=document.createElement("button");b.type="button";b.className="ask-item";b.textContent=label;
   b.title=prompt;
   b.onclick=function(){
-    copyText(prompt).then(function(){toast("Текст вопроса скопирован")}).catch(function(){});
+    copyText(prompt).then(function(){toast("Вопрос скопирован")}).catch(function(){});
     window.open(aliceUrl(prompt),"_blank","noopener");
   };
   return b;
@@ -521,7 +534,7 @@ function paintPush(){
 function paintPost(){
   var c=current();if(!c)return;
   var when=fmtDate(c.source_date)||"—";
-  $("#when").textContent=when+" · только вам · Избранное / портфель";
+  $("#when").textContent=when+" · только тебе · Избранное / портфель";
   $("#time-pill").innerHTML="<strong>Время API</strong>&nbsp;"+when;
   $("#paper-pill").innerHTML="<strong>"+(c.ticker||"BOND")+"</strong>&nbsp;"+(c.instrument_name||c.issuer_name||"");
   var lvl=c.level||"info";
@@ -530,10 +543,10 @@ function paintPost(){
   badge.textContent=LEVEL[lvl]||lvl;
   $("#title").textContent=c.headline||("Событие: "+(c.instrument_name||c.issuer_name));
   $("#lead").textContent=c.what_happened||c.headline||"";
-  $("#quote").textContent=c.quote?("«"+c.quote+"»"):"Цитату подтвердить не удалось — откройте документ сами.";
+  $("#quote").textContent=c.quote?("«"+c.quote+"»"):"Цитату подтвердить не удалось — открой документ сам.";
   $("#quote-meta").textContent=c.verified
-    ?"Цитата найдена кодом в тексте события. Уровень — правила (D/TD→red), не LLM."
-    :"Без проверенной цитаты сигнала не было бы. Смотрите исходный документ.";
+    ?"Цитата найдена кодом в тексте события. Уровень — правила (D/TD → red), не LLM."
+    :"Без проверенной цитаты сигнала не было бы. Смотри исходный документ.";
 
   var fy=c.for_you||c.position_text||"";
   $("#for-you").textContent=fy||"В проде цифры позиции подставит банк из портфеля.";
@@ -558,13 +571,13 @@ function paintPost(){
   } else if(hp.in_favorites&&!hp.in_portfolio){
     $("#for-you-meta").textContent="Источник: GetFavorites. Уровень — правила, не LLM.";
   } else if(c.for_you_source==="llm"){
-    $("#for-you-meta").textContent="Текст блока собрала модель по фактам. Уровень сигнала — правила (D/TD→red).";
+    $("#for-you-meta").textContent="Текст блока собрала модель по фактам. Уровень — правила (D/TD → red).";
   } else {
-    $("#for-you-meta").textContent="Текст блока — правила/расчёт. Уровень — правила.";
+    $("#for-you-meta").textContent="Текст блока — правила / расчёт. Уровень — правила.";
   }
 
   var aa=c.agent_assessment||{};
-  $("#agent-summary").textContent=aa.summary||"Не ИИР: порядок проверки, не «покупай/продавай».";
+  $("#agent-summary").textContent=aa.summary||"Не ИИР: порядок проверки, не «покупай / продавай».";
   fillFacts("#agent-facts",[
     aa.first_step?{k:"Сначала",v:aa.first_step}:null,
     aa.next_step?{k:"Потом",v:aa.next_step}:null,
@@ -606,7 +619,7 @@ function paintPost(){
   chips.appendChild(chip(c.instrument_name||c.ticker||"Бумага", c.instrument_url));
 
   var prompt=c.assistant_prompt||"";
-  $("#llm-prompt").textContent=prompt||"Промпт не собран для этого кейса.";
+  $("#llm-prompt").textContent=prompt||"Промпт для этого кейса не собран.";
   $("#llm-meta").textContent=prompt?"Поле assistant_prompt. Кнопка копирует и открывает ассистента с этим текстом.":"";
   fillList("#llm-suggestions", c.assistant_suggestions||[]);
   $("#ask").onclick=function(){
@@ -615,7 +628,7 @@ function paintPost(){
   };
   var askList=$("#ask-list");askList.textContent="";
   (c.assistant_suggestions||[]).forEach(function(q,i){
-    askList.appendChild(assistantButton("Отправить вопрос "+(i+1), q));
+    askList.appendChild(assistantButton("Вопрос "+(i+1), q));
   });
 
   $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
@@ -633,7 +646,7 @@ function paintPost(){
 
   var th=c.event_thread||{};
   $("#thread-title").textContent=th.title||"Общие комментарии по событию";
-  $("#thread-sub").textContent=th.subtitle||"Единственная общая часть. Разбор выше — только ваш.";
+  $("#thread-sub").textContent=th.subtitle||"Единственная общая часть. Разбор выше — только твой.";
   $("#thread-meta").textContent=th.comments_hint||(th.demo?"Демо-комментарии (не живой тред).":"");
   $("#thread-privacy").textContent=th.privacy||"Позиции и суммы в комментарии не попадают.";
   var tc=$("#thread-comments");
@@ -654,12 +667,12 @@ function paintPost(){
 var demoStep=0, demoActive=false;
 var demoSteps=[
   {title:"Пуш",text:"Что: алерт по Избранному. Зачем: не мониторить рынок. Как: только red/yellow + цитата. Пуш эмулирован.",screen:"screen-push",hl:"#push-phone",auto:false},
-  {title:"Открыть",text:"Клик → личный разбор. Не канал, не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
-  {title:"Факт",text:"Что: цитата из GetBondEvents. Зачем: сверка. Как: код; без совпадения — нет сигнала.",screen:"screen-post",hl:"#quote",auto:false},
-  {title:"Для вас",text:"Что: позиция/Избранное. Зачем: масштаб риска. Демо-цифры помечены явно.",screen:"screen-post",hl:"#for-you-block",auto:false},
-  {title:"Агент",text:"Что: порядок проверки. Зачем: не путать с ИИР.",screen:"screen-post",hl:"#agent-block",auto:false},
-  {title:"Промпт",text:"Что: точный текст в модель. Зачем: прозрачность для банка и жюри.",screen:"screen-post",hl:"#llm-block",auto:false},
-  {title:"CTA",text:"Что: открыть бумагу. Зачем: следующий шаг в приложении. Не ИИР.",screen:"screen-post",hl:"#open-bond",auto:false}
+  {title:"Открыть",text:"Клик → личный разбор. Не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
+  {title:"Факт",text:"Что: цитата из GetBondEvents. Зачем: сверка. Как: код ищет совпадение; без него сигнала нет.",screen:"screen-post",hl:"#quote",auto:false},
+  {title:"Для тебя",text:"Что: позиция / Избранное. Зачем: масштаб риска. Демо-цифры помечены явно.",screen:"screen-post",hl:"#for-you-block",auto:false},
+  {title:"Агент",text:"Что: порядок проверки. Зачем: не путать с ИИР. Не «покупай / продавай».",screen:"screen-post",hl:"#agent-block",auto:false},
+  {title:"Промпт",text:"Что: точный текст в модель. Зачем: видно, что уходит в LLM. Для банка и жюри.",screen:"screen-post",hl:"#llm-block",auto:false},
+  {title:"Дальше",text:"Что: открыть бумагу. Зачем: следующий шаг в приложении. Не ИИР.",screen:"screen-post",hl:"#open-bond",auto:false}
 ];
 function clearHL(){document.querySelectorAll(".hl-pulse").forEach(function(n){n.classList.remove("hl-pulse")})}
 function preferCase(tickers){
@@ -683,7 +696,7 @@ function paintCoach(){
   $("#coach-title").textContent=s.title;
   $("#coach-text").textContent=s.text;
   $("#coach-n").textContent=(demoStep+1)+" / "+demoSteps.length;
-  $("#coach-go").textContent=demoStep===demoSteps.length-1?"Готово":"Далее";
+  $("#coach-go").textContent=demoStep===demoSteps.length-1?"Готово":"Дальше";
   show(s.screen);
   if(s.screen==="screen-post") paintPost();
   if(s.screen==="screen-push") paintPush();
