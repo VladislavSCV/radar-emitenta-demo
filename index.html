@@ -150,6 +150,12 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <table class="facts" id="holder-facts"><tbody></tbody></table>
         <p class="muted" id="for-you-meta"></p>
       </div>
+      <div class="section" id="agent-block">
+        <h2>Оценка агента</h2>
+        <p id="agent-summary">—</p>
+        <table class="facts" id="agent-facts"><tbody></tbody></table>
+        <ul class="list" id="signal-story"></ul>
+      </div>
       <div class="section">
         <h2>Зачем смотреть</h2>
         <p id="why">—</p>
@@ -200,6 +206,11 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <a class="more" href="#"><span>сегодня</span>Как мы проверяем цитату из документа</a>
         <a class="more" href="#"><span>вчера</span>Что делать, если задержали купон</a>
         <a class="more" href="#"><span>27.11</span>Зачем смотреть несколько выпусков одного эмитента</a>
+      </div>
+      <div class="card">
+        <b>Мои сигналы</b>
+        <table class="facts" id="my-signals"><tbody></tbody></table>
+        <p class="sub" id="my-signals-note">—</p>
       </div>
     </aside>
   </div>
@@ -255,6 +266,15 @@ function chip(label, url, price, chg){
   }
   a.appendChild(dot);a.appendChild(t);return a;
 }
+function fillFacts(id, items){
+  var tb=$(id).querySelector("tbody");tb.textContent="";
+  (items||[]).forEach(function(f){
+    var tr=document.createElement("tr");
+    var th=document.createElement("th");th.textContent=f.k||"";
+    var td=document.createElement("td");td.textContent=f.v||"";
+    tr.appendChild(th);tr.appendChild(td);tb.appendChild(tr);
+  });
+}
 function paintPost(){
   var c=current();if(!c)return;
   $("#when").textContent=(fmtDate(c.source_date)||"сегодня")+" · по бумаге из Избранного";
@@ -281,18 +301,21 @@ function paintPost(){
   $("#for-you-meta").textContent=c.for_you_source==="llm"
     ?"Текст собрала модель по проверенным фактам и цифрам позиции."
     :"Цифры по позиции — расчёт; текст — по правилам (модель недоступна).";
+  var aa=c.agent_assessment||{};
+  $("#agent-summary").textContent=aa.summary||"Сигнал собран по фактам и помогает быстро понять, почему стоит проверить бумагу.";
+  fillFacts("#agent-facts",[
+    aa.badge?{k:"Уровень",v:aa.badge}:null,
+    aa.confidence?{k:"Уверенность в факте",v:aa.confidence}:null,
+    aa.holder_watch?{k:"На что смотреть держателю",v:aa.holder_watch}:null,
+    (aa.unknowns&&aa.unknowns[0])?{k:"Что пока неясно",v:aa.unknowns.join("; ")}:null
+  ].filter(Boolean));
+  fillList("#signal-story", c.signal_story||aa.why||[]);
   // не пугаем клиента служебными пометками про модель/API
   fillList("#motivators", c.post_motivators||[]);
   fillList("#unknown", (c.unknown||[]).filter(function(u){
     return String(u).indexOf("модель")===-1 && String(u).indexOf("API")===-1 && String(u).indexOf("песочниц")===-1;
   }).slice(0,4));
-  var tb=$("#facts").querySelector("tbody");tb.textContent="";
-  (c.post_facts||[]).forEach(function(f){
-    var tr=document.createElement("tr");
-    var th=document.createElement("th");th.textContent=f.k||"";
-    var td=document.createElement("td");td.textContent=f.v||"";
-    tr.appendChild(th);tr.appendChild(td);tb.appendChild(tr);
-  });
+  fillFacts("#facts", c.post_facts||[]);
   var links=$("#links");links.textContent="";
   (c.post_links||[]).forEach(function(L){
     var a=document.createElement("a");a.href=L.url||"#";a.target="_blank";a.rel="noopener";
@@ -309,6 +332,15 @@ function paintPost(){
   };
   $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
   $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
+  var ms=c.my_signals||{};
+  fillFacts("#my-signals",[
+    ms.total!=null?{k:"Сигналов за период",v:String(ms.total)}:null,
+    ms.accepted!=null?{k:"Полезными оказались",v:String(ms.accepted)}:null,
+    ms.red!=null?{k:"Красных",v:String(ms.red)}:null,
+    ms.yellow!=null?{k:"Жёлтых",v:String(ms.yellow)}:null,
+    ms.false_alarms!=null?{k:"Ложных тревог",v:String(ms.false_alarms)}:null
+  ].filter(Boolean));
+  $("#my-signals-note").textContent=ms.note||"История сигналов появится здесь.";
 }
 function boot(list){
   posts=(list||[]).filter(function(c){return c.event_type&&c.event_type!=="none"});
