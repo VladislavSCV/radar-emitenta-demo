@@ -1,8 +1,8 @@
 {
-  "built_at_utc": "2026-11-29T19:43:21Z",
+  "built_at_utc": "2026-11-29T20:03:06Z",
   "events_api": "REST InstrumentsService/GetBondEvents",
-  "events_host": "sandbox-invest-public-api.tbank.ru",
-  "events_token": "T_INVEST_SANDBOX_TOKEN",
+  "events_host": "https://invest-public-api.tbank.ru/rest",
+  "events_live": true,
   "portfolio_api": "MCP invest_list_accounts + invest_get_portfolio + invest_get_favorite_instruments",
   "portfolio_host": "https://invest-public-api.tbank.ru/mcp",
   "portfolio_mode": "prod",
@@ -11,30 +11,37 @@
   "bonds_n": 0,
   "favorites_bonds_n": 3,
   "mcp_in_demo_path": true,
-  "journal": {
-    "total": 1,
-    "accepted": 1,
-    "red": 1,
-    "yellow": 0,
-    "bonds_n": 0,
-    "portfolio_total_rub": 1.58
+  "agent": {
+    "outcome": "nothing_new",
+    "run_id": 3,
+    "store": "sqlite"
   },
   "push": "emulated UI",
-  "thread": "mock comments",
-  "public_demo": "static cards.json only — no token in browser",
-  "favorites_bonds": [
-    "Монополия 001P-06",
-    "ОФЗ 26238",
-    "ОФЗ 26243"
-  ],
+  "thread": "sqlite comments",
   "cards": [
     {
-      "ticker": "МОНОПОЛИЯ",
+      "ticker": "RU000A10C5Z7",
       "name": "Монополия 001P-06",
       "level": "red",
+      "event_type": "payment_default",
       "in_favorites": true,
-      "in_portfolio": false,
-      "demo_holder": false
+      "in_portfolio": false
+    },
+    {
+      "ticker": "SU26238RMFS4",
+      "name": "ОФЗ 26238",
+      "level": "info",
+      "event_type": "none",
+      "in_favorites": true,
+      "in_portfolio": false
+    },
+    {
+      "ticker": "SU26243RMFS4",
+      "name": "ОФЗ 26243",
+      "level": "info",
+      "event_type": "none",
+      "in_favorites": true,
+      "in_portfolio": false
     }
   ]
 }

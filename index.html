@@ -424,12 +424,12 @@ body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-ind
         <p class="muted" id="thread-sub" style="margin-top:8px">—</p>
         <p class="muted" id="thread-meta">—</p>
         <p class="muted" id="thread-privacy">—</p>
-        <div class="comments" id="thread-comments">
-          <div class="cinput">
-            <div class="ava">В</div>
-            <input placeholder="Комментарий · в демо отключён" disabled>
-          </div>
-        </div>
+        <form class="cinput" id="comment-form">
+          <div class="ava">В</div>
+          <input id="comment-body" maxlength="500" placeholder="Комментарий сохранится в базе" required>
+          <button class="btn ghost" type="submit">Отправить</button>
+        </form>
+        <div class="comments" id="thread-comments"></div>
       </details>
     </main>
 
@@ -442,8 +442,8 @@ body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-ind
       </div>
       <div class="card">
         <b>Конвейер</b>
-        <p class="sub">Сборка офлайн: события — REST GetBondEvents (sandbox). Портфель и избранное — боевой MCP (invest_get_portfolio, invest_get_favorite_instruments); REST только если MCP не ответил. В браузере токена нет.</p>
-        <p class="sub">Пуш и тред — оболочка. Событие в карточке — из последнего rebuild, не поток в браузер.</p>
+        <p class="sub">Прогон: python run.py watch. События — боевой GetBondEvents. Портфель и избранное — боевой MCP. В браузере токена нет.</p>
+        <p class="sub">Журнал прогонов и комментарии — SQLite. Пуш-сообщение на телефоне — макет. На GitHub Pages базы нет, там только снимок карточек.</p>
       </div>
       <div class="card">
         <b>Журнал сигналов</b>
@@ -605,7 +605,10 @@ function paintPost(){
     if(hp.next_coupon_rub) holderRows.push({k:"Ближайший купон",v:"≈ "+hp.next_coupon_rub+" ₽"});
   } else if(hp.in_favorites){
     holderRows.push({k:"Источник",v:srcLabel});
-    holderRows.push({k:"Статус",v:"В избранном. Позиции нет — суммы не показываем"});
+    holderRows.push({k:"Где бумага",v:"В избранном"});
+    holderRows.push({k:"Позиция",v:"Нет. Доля портфеля не считается"});
+    if(hp.portfolio_total_rub!=null) holderRows.push({k:"Оценка счетов, ₽",v:String(hp.portfolio_total_rub)});
+    if(hp.last_price||c.last_price) holderRows.push({k:"Последняя цена",v:hp.last_price||c.last_price});
   } else {
     holderRows.push({k:"Позиция",v:"Нет в портфеле и в избранном. Суммы не показываем"});
   }
@@ -688,7 +691,9 @@ function paintPost(){
     ms.accepted!=null?{k:"С цитатой",v:String(ms.accepted)}:null,
     ms.red!=null?{k:"Red",v:String(ms.red)}:null,
     ms.yellow!=null?{k:"Yellow",v:String(ms.yellow)}:null,
-    ms.false_alarms!=null?{k:"Ложных",v:String(ms.false_alarms)}:null
+    ms.false_alarms!=null?{k:"Ложных",v:String(ms.false_alarms)}:null,
+    ms.last_outcome?{k:"Последний прогон",v:ms.last_outcome==="nothing_new"?"нового нет":(ms.last_outcome==="baseline"?"первый снимок":"есть изменение")}:null,
+    ms.store?{k:"База",v:"SQLite"}:null
   ].filter(Boolean));
   $("#my-signals-note").textContent=(ms.quality||"")+(ms.note?(" · "+ms.note):"");
 
@@ -697,24 +702,71 @@ function paintPost(){
   $("#thread-sub").textContent=th.subtitle||"Единственная общая часть. Разбор выше — только твой.";
   $("#thread-meta").textContent=th.comments_hint||(th.demo?"Демо-комментарии. Не живой тред.":"");
   $("#thread-privacy").textContent=th.privacy||"Позиции и суммы в комментарии не попадают.";
-  var tc=$("#thread-comments");
-  if(tc){
-    tc.querySelectorAll(".comment").forEach(function(n){n.remove()});
-    (th.comments||[]).forEach(function(txt,i){
-      var row=document.createElement("div");row.className="comment";
-      var av=document.createElement("div");av.className="ava";av.textContent=["А","Б","В","Г"][i%4];
-      var bub=document.createElement("div");bub.className="bubble";
-      var b=document.createElement("b");b.textContent="Держатель";
-      bub.appendChild(b);
-      bub.appendChild(document.createTextNode(String(txt)));
-      row.appendChild(av);row.appendChild(bub);tc.appendChild(row);
-    });
-  }
+  loadComments(c);
 }
+
+function renderComments(list){
+  var tc=$("#thread-comments");
+  if(!tc) return;
+  tc.textContent="";
+  if(!list.length){
+    var empty=document.createElement("p");
+    empty.className="muted";
+    empty.textContent="Пока пусто. Отправленный комментарий пишется в базу и остаётся после обновления страницы.";
+    tc.appendChild(empty);
+    return;
+  }
+  list.forEach(function(item){
+    var text=typeof item==="string"?item:(item.body||"");
+    var author=typeof item==="string"?"Держатель":(item.author||"Вы");
+    var row=document.createElement("div");row.className="comment";
+    var av=document.createElement("div");av.className="ava";av.textContent=(author||"В").slice(0,1);
+    var bub=document.createElement("div");bub.className="bubble";
+    var b=document.createElement("b");b.textContent=author;
+    bub.appendChild(b);
+    bub.appendChild(document.createTextNode(text));
+    if(item&&item.created_at){
+      var t=document.createElement("div");t.className="muted";t.textContent=item.created_at;
+      bub.appendChild(t);
+    }
+    row.appendChild(av);row.appendChild(bub);tc.appendChild(row);
+  });
+}
+function loadComments(c){
+  var key=((c.event_thread||{}).thread_key)||c.ticker||"card";
+  var form=$("#comment-form");
+  if(form) form.dataset.thread=key;
+  fetch("/api/comments?thread="+encodeURIComponent(key))
+    .then(function(r){return r.json()})
+    .then(function(data){renderComments(data.comments||[])})
+    .catch(function(){renderComments([])});
+}
+var commentFormBound=false;
+function bindCommentForm(){
+  if(commentFormBound) return;
+  var form=$("#comment-form");
+  if(!form) return;
+  commentFormBound=true;
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var body=$("#comment-body").value.trim();
+    var key=form.dataset.thread||"";
+    if(!body||!key) return;
+    fetch("/api/comments", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({thread_key:key, author:"Вы", body:body})
+    }).then(function(r){return r.json()}).then(function(){
+      $("#comment-body").value="";
+      loadComments(current());
+    }).catch(function(){toast("База недоступна: открой страницу через python run.py serve")});
+  });
+}
+bindCommentForm();
 
 var demoStep=0, demoActive=false;
 var demoSteps=[
-  {title:"Пуш-сообщение",text:"Макет уведомления. Событие в карточке — из снимка REST GetBondEvents (пересборкой), не live-push и не MCP.",screen:"screen-push",hl:"#push-phone",auto:false},
+  {title:"Пуш-сообщение",text:"Макет уведомления на телефоне. Текст события — из боевого GetBondEvents. Если с прошлого прогона ничего не изменилось, пуш не повторяем.",screen:"screen-push",hl:"#push-phone",auto:false},
   {title:"Открыть разбор",text:"Нажми пуш-сообщение → личный разбор. Это не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
   {title:"Цитата из события",text:"Дословная фраза из текста события. Её ищет программа (совпадение строки). Без совпадения сигнала нет. ИИ цитату не сочиняет.",screen:"screen-post",hl:"#quote",auto:false},
   {title:"Масштаб для тебя",text:"Штуки, сумма и доля — только если бумага есть в портфеле (снимок MCP или REST, если MCP не ответил). В избранном без позиции суммы не рисуем.",screen:"screen-post",hl:"#for-you-block",auto:false},
