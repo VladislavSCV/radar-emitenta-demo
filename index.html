@@ -178,10 +178,10 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <ul class="list" id="unknown"></ul>
       </div>
       <div class="callout">
-        <b>Оставайтесь в Т‑Инвестициях</b>
-        <p class="muted" style="margin:0 0 10px">Бумага, портфель и ассистент банка — в один клик. Вопрос для нейронки уже готов; торговых советов мы не даём.</p>
+        <b>Следующий шаг</b>
+        <p class="muted" style="margin:0 0 10px">Бумага и портфель — в Т‑Инвестициях. Готовый вопрос на демо уходит в Алису (вместо чата банка). Торговых советов нет.</p>
         <div class="actions">
-          <button class="btn main" id="ask" type="button">Спросить ассистента</button>
+          <button class="btn main" id="ask" type="button">Задать вопрос</button>
           <button class="btn ghost" id="open-bond" type="button">Открыть бумагу</button>
           <button class="btn ghost" id="open-port" type="button">Портфель</button>
         </div>
@@ -196,15 +196,13 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
       <div class="chips" id="chips"></div>
       <div class="social">
         <button type="button" id="like">♡ Нравится</button>
-        <span>💬 2</span>
+        <span>💬 тред</span>
         <span>↗</span>
       </div>
       <p class="disc">Не индивидуальная инвестиционная рекомендация. Решение всегда за вами.</p>
-      <div class="comments">
-        <h3>Комментарии</h3>
+      <div class="comments" id="thread-comments">
+        <h3>Комментарии в общем треде</h3>
         <div class="cinput"><div class="ava" style="width:32px;height:32px;font-size:12px">В</div><input placeholder="Ваш комментарий…" disabled></div>
-        <div class="comment"><div class="ava" style="width:28px;height:28px;font-size:11px">И</div><div class="bubble"><b>Инвестор_ВДО</b>Наконец ссылка на бумагу прямо в посте — сразу открыл график.</div></div>
-        <div class="comment"><div class="ava" style="width:28px;height:28px;font-size:11px">Н</div><div class="bubble"><b>hold_bonds</b>Пуш короткий, а детали в Пульсе. Ассистенту кинул готовый вопрос — удобно.</div></div>
       </div>
     </main>
     <aside class="side">
@@ -217,10 +215,8 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <button class="btn ghost" style="width:100%" type="button" disabled>Вы подписаны</button>
       </div>
       <div class="card">
-        <b>Ещё от автора</b>
-        <a class="more" href="#"><span>сегодня</span>Как мы проверяем цитату из документа</a>
-        <a class="more" href="#"><span>вчера</span>Что делать, если задержали купон</a>
-        <a class="more" href="#"><span>27.11</span>Зачем смотреть несколько выпусков одного эмитента</a>
+        <b>Как это устроено</b>
+        <p class="sub" style="margin:8px 0 0">Событие → цитата → проверка кодом → персональный верх → общий тред. Push на демо эмулирован.</p>
       </div>
       <div class="card">
         <b>Мои сигналы</b>
@@ -318,9 +314,9 @@ function paintPost(){
   $("#when").textContent=(fmtDate(c.source_date)||"сегодня")+" · по бумаге из Избранного";
   $("#title").textContent=c.headline||("Новое по "+(c.instrument_name||c.issuer_name));
   $("#lead").textContent=c.what_happened||c.headline||"";
-  $("#what").textContent="Простыми словами — что случилось. Ниже цитата из документа и куда нажать дальше.";
+  $("#what").textContent=c.what_happened||c.headline||"—";
   $("#quote").textContent=c.quote?("«"+c.quote+"»"):"Цитату подтвердить не удалось — лучше открыть документ самим.";
-  $("#quote-meta").textContent=c.verified?"Текст совпадает с документом.":"Цитату не подтвердили.";
+  $("#quote-meta").textContent=c.verified?"Фрагмент найден в тексте события. Полный документ — по ссылке ниже, если есть.":"Пока без проверенной цитаты — смотрите исходный документ.";
   $("#why").textContent=(c.impact&&c.impact.text)||"Имеет смысл хотя бы глянуть бумагу в приложении.";
   var fy=c.for_you||c.position_text||"";
   $("#for-you").textContent=fy||"Позицию по бумаге в проде подставит банк из портфеля.";
@@ -362,9 +358,7 @@ function paintPost(){
   ].filter(Boolean));
   // не пугаем клиента служебными пометками про модель/API
   fillList("#motivators", c.post_motivators||[]);
-  fillList("#unknown", (c.unknown||[]).filter(function(u){
-    return String(u).indexOf("модель")===-1 && String(u).indexOf("API")===-1 && String(u).indexOf("песочниц")===-1;
-  }).slice(0,4));
+  fillList("#unknown", (c.unknown||[]).slice(0,4));
   fillFacts("#facts", c.post_facts||[]);
   var links=$("#links");links.textContent="";
   (c.post_links||[]).forEach(function(L){
@@ -388,8 +382,8 @@ function paintPost(){
   $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
   var ms=(c.my_signals&&c.my_signals.total!=null)?c.my_signals:mySignalsSummary();
   fillFacts("#my-signals",[
-    ms.total!=null?{k:"Сигналов в журнале",v:String(ms.total)}:null,
-    ms.accepted!=null?{k:"Подтверждены / полезны",v:String(ms.accepted)}:null,
+    ms.total!=null?{k:"Сигналов в демо-журнале",v:String(ms.total)}:null,
+    ms.accepted!=null?{k:"С проверенной цитатой",v:String(ms.accepted)}:null,
     ms.red!=null?{k:"Красных",v:String(ms.red)}:null,
     ms.yellow!=null?{k:"Жёлтых",v:String(ms.yellow)}:null,
     ms.false_alarms!=null?{k:"Ложных тревог",v:String(ms.false_alarms)}:null
@@ -397,13 +391,26 @@ function paintPost(){
   $("#my-signals-note").textContent=(ms.quality||"")+(ms.note?(" "+ms.note):"");
   var th=c.event_thread||{};
   $("#thread-title").textContent=th.title||"Общее обсуждение события";
-  $("#thread-sub").textContent=th.subtitle||"Персональный верх поста у каждого свой, обсуждение общее.";
-  var rx=th.reactions||{};
-  $("#thread-meta").textContent=(th.holders_in_thread?("В треде ~"+th.holders_in_thread+" держателей · "):"")
-    +(rx.useful!=null?("полезно "+rx.useful+" · "):"")
-    +(rx.watching!=null?("следят "+rx.watching+" · "):"")
-    +(rx.questions!=null?("вопросов "+rx.questions):"");
+  $("#thread-sub").textContent=th.subtitle||"Верх поста персональный. Низ — общий.";
+  $("#thread-meta").textContent=th.comments_hint||(th.demo?"Демо-тред по типу события.":"");
   $("#thread-privacy").textContent=th.privacy||"Позиции и суммы не показываются автоматически.";
+  var tc=$("#thread-comments");
+  if(tc){
+    tc.querySelectorAll(".comment").forEach(function(n){n.remove()});
+    (th.comments||[]).forEach(function(txt,i){
+      var row=document.createElement("div");
+      row.className="comment";
+      var av=document.createElement("div");
+      av.className="ava";
+      av.style.width="28px";av.style.height="28px";av.style.fontSize="11px";
+      av.textContent=["А","Б","В","Г"][i%4];
+      var bub=document.createElement("div");
+      bub.className="bubble";
+      bub.innerHTML="<b>Держатель</b>"+String(txt).replace(/</g,"");
+      row.appendChild(av);row.appendChild(bub);
+      tc.appendChild(row);
+    });
+  }
   var comments=$("#post .comments"); 
   comments.querySelectorAll(".dyn-comment").forEach(function(n){n.remove()});
   (th.comments||[]).forEach(function(text, i){
