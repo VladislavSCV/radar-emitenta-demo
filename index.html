@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Радар эмитента · Пульс</title>
+<title>Радар эмитента · личный сигнал</title>
 <style>
 :root{
   --bg:#f0f0f2;--card:#fff;--ink:#1a1a1a;--mute:#6b6b73;--line:#e4e4e8;
@@ -166,16 +166,16 @@ body.demo-on{padding-top:44px}
 <section class="screen" id="screen-post">
   <div class="topbar">
     <div class="brand">Т‑Инвестиции</div>
-    <nav><span>Портфель</span><span>Каталог</span><b>Пульс</b><span>Аналитика</span><span>Скринер</span></nav>
+    <nav><span>Портфель</span><span>Каталог</span><span>Пульс</span><b>Радар</b><span>Аналитика</span></nav>
   </div>
-  <div class="subnav"><span class="on">Пост</span><span>Лента</span><span>Профиль автора</span></div>
+  <div class="subnav"><span class="on">Личный сигнал</span><span>Мои бумаги</span><span>Избранное</span></div>
   <div class="wrap">
     <main class="card" id="post">
       <button class="back" id="back-push" type="button">← к пушу</button>
       <div class="author">
         <div class="ava">Р</div>
         <div>
-          <div class="name">Радар эмитента</div>
+          <div class="name">Личный сигнал по облигации</div>
           <div class="meta" id="when">—</div>
         </div>
       </div>
@@ -242,16 +242,13 @@ body.demo-on{padding-top:44px}
     </main>
     <aside class="side">
       <div class="card">
-        <div class="author" style="margin:0">
-          <div class="ava">Р</div>
-          <div><div class="name">Радар эмитента</div><div class="meta">События по бумагам из Избранного</div></div>
-        </div>
-        <p class="sub">Пишем, только когда событие касается ваших облигаций. Цитату сверяем с документом.</p>
-        <button class="btn ghost" style="width:100%" type="button" disabled>Вы подписаны</button>
+        <b>Это не канал</b>
+        <p class="sub" style="margin:8px 0 0">Пост собирается лично под ваши бумаги из Избранного / портфеля. Его не видит лента «для всех».</p>
+        <p class="sub" style="margin:8px 0 0">Общее только внизу: обсуждение события. Позиции и суммы туда не уходят.</p>
       </div>
       <div class="card">
-        <b>Как это устроено</b>
-        <p class="sub" style="margin:8px 0 0">Событие → цитата → проверка кодом → персональный верх → общий тред. Push на демо эмулирован.</p>
+        <b>Как устроен сигнал</b>
+        <p class="sub" style="margin:8px 0 0">Событие → цитата (код) → «для вас» → следующий шаг. Push на демо эмулирован.</p>
       </div>
       <div class="card">
         <b>Мои сигналы</b>
@@ -346,7 +343,7 @@ function assistantButton(label, prompt){
 }
 function paintPost(){
   var c=current();if(!c)return;
-  $("#when").textContent=(fmtDate(c.source_date)||"сегодня")+" · по бумаге из Избранного";
+  $("#when").textContent=(fmtDate(c.source_date)||"сегодня")+" · только вам · бумага из Избранного";
   $("#title").textContent=c.headline||("Новое по "+(c.instrument_name||c.issuer_name));
   $("#lead").textContent=c.what_happened||c.headline||"";
   // lead уже несёт формулировку; ниже только цитата
@@ -434,10 +431,10 @@ function paintPost(){
   ].filter(Boolean));
   $("#my-signals-note").textContent=(ms.quality||"")+(ms.note?(" "+ms.note):"");
   var th=c.event_thread||{};
-  $("#thread-title").textContent=th.title||"Общее обсуждение события";
-  $("#thread-sub").textContent=th.subtitle||"Верх поста персональный. Низ — общий.";
+  $("#thread-title").textContent=th.title||"Общие комментарии по событию";
+  $("#thread-sub").textContent=th.subtitle||"Единственная общая часть. Сам разбор выше — только ваш.";
   $("#thread-meta").textContent=th.comments_hint||(th.demo?"Демо-тред по типу события.":"");
-  $("#thread-privacy").textContent=th.privacy||"Позиции и суммы не показываются автоматически.";
+  $("#thread-privacy").textContent=th.privacy||"Позиции и суммы в комментарии не попадают.";
   var tc=$("#thread-comments");
   if(tc){
     tc.querySelectorAll(".comment").forEach(function(n){n.remove()});
