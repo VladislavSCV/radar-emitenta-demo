@@ -96,9 +96,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
 .push-card b{display:block;font-size:13px;font-weight:700}
 .push-card .body{display:block;font-size:13px;color:#c9ccd3;margin-top:3px;line-height:1.35}
 .push-card small{display:block;color:#8b909a;font-size:11px;margin-top:6px}
-.hint{text-align:left;color:var(--mute);font-size:13px;margin:16px 0 0;line-height:1.45}
-.hint b{color:var(--ink);font-weight:700}
-.hint .line{display:block;margin:2px 0}
+.hint{
+  text-align:left;max-width:380px;margin:16px auto 0;
+  display:grid;gap:6px;color:var(--mute);font-size:13px;line-height:1.4;
+}
+.hint .hrow{
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+}
+.hint .hrow b{color:var(--ink);font-weight:700;margin-right:4px}
+.side .sub + .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.coach{bottom:max(12px, env(safe-area-inset-bottom))}
+@media(max-width:900px){body.coach-open{--coach-h:170px}}
+
 
 .topbar{
   background:#fff;border-bottom:1px solid var(--line);
@@ -125,7 +134,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offse
 .side b{display:block;font-size:13px;letter-spacing:-.01em}
 .side .sub{font-size:12px;color:var(--mute);margin:7px 0 0;line-height:1.45}
 .side .sub strong{color:var(--ink);font-weight:700}
-.side .sub + .sub{margin-top:5px}
+.side .sub + .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 
 .back{
   border:0;background:none;color:var(--link);padding:0;margin:0 0 12px;
@@ -166,6 +175,7 @@ h1{font-size:clamp(22px,3.2vw,28px);line-height:1.2;margin:0 0 8px;letter-spacin
 }
 .muted{color:var(--mute);font-size:13px;line-height:1.4}
 .section > .muted{margin:8px 0 0}
+.section .sec-help{margin:0 0 10px;font-size:12.5px;color:var(--mute);line-height:1.4}
 
 .facts{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 0}
 .facts th,.facts td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:top;text-align:left}
@@ -252,7 +262,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
 <div class="demo-bar" id="demo-bar">
   <span class="left">Демо-оболочка · ядро = API + правила</span>
   <span class="right">
-    <a class="ghost" href="learn.html">Обучение</a>
+    <a class="ghost" href="learn.html">Коротко</a>
     <button type="button" class="primary" id="demo-start">Гид</button>
   </span>
 </div>
@@ -261,7 +271,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
   <b id="coach-title">—</b>
   <p id="coach-text">—</p>
   <div class="row">
-    <button class="skip" type="button" id="coach-skip">Закрыть</button>
+    <button class="skip" type="button" id="coach-skip">Стоп</button>
     <span class="n" id="coach-n"></span>
     <button class="go" type="button" id="coach-go">Дальше</button>
   </div>
@@ -285,11 +295,11 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
           </div>
         </button>
       </div>
-      <p class="hint" id="push-hint">
-        <span class="line"><b>Что:</b> личный алерт по Избранному.</span>
-        <span class="line"><b>Зачем:</b> не ловить своё в общей ленте.</span>
-        <span class="line"><b>Как:</b> клик → разбор. Пуш на экране эмулирован.</span>
-      </p>
+      <div class="hint" id="push-hint">
+        <div class="hrow"><b>Что.</b> Личный алерт по Избранному / портфелю.</div>
+        <div class="hrow"><b>Зачем.</b> Не ловить своё в общей ленте.</div>
+        <div class="hrow"><b>Как.</b> Клик → разбор. Пуш на экране эмулирован.</div>
+      </div>
     </div>
   </div>
 </section>
@@ -311,7 +321,7 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
       <div class="signal-head">
         <div class="signal-mark">Р</div>
         <div>
-          <div class="name">Личный сигнал по облигации</div>
+          <div class="name">Личный сигнал · не канал</div>
           <div class="meta" id="when">—</div>
         </div>
       </div>
@@ -329,17 +339,20 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
 
       <div class="section">
         <h2>Что случилось</h2>
+        <p class="sec-help">Цитата из события. Без совпадения сигнала не было бы.</p>
         <div class="quote" id="quote">—</div>
         <p class="muted" id="quote-meta">Цитату сверяет код. Уровень — правила (D/TD → red), не LLM.</p>
       </div>
 
       <div class="section">
         <h2>Факты</h2>
+        <p class="sec-help">Сухие поля из события / правил — без интерпретации.</p>
         <table class="facts" id="facts"><tbody></tbody></table>
       </div>
 
       <div class="section" id="for-you-block">
-        <h2>Что это значит для тебя</h2>
+        <h2>Для тебя</h2>
+        <p class="sec-help">Масштаб по позиции / Избранному. Демо-цифры помечаем явно.</p>
         <p id="for-you">—</p>
         <table class="facts" id="holder-facts"><tbody></tbody></table>
         <p class="muted" id="for-you-meta"></p>
@@ -347,58 +360,62 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
 
       <div class="section" id="agent-block">
         <h2>Как бы поступил агент</h2>
+        <p class="sec-help">Порядок проверки. Не «покупай / продавай». Не ИИР.</p>
         <p id="agent-summary">—</p>
         <table class="facts" id="agent-facts"><tbody></tbody></table>
         <ul class="list" id="agent-scenarios"></ul>
       </div>
 
       <div class="section" id="trust-block">
-        <h2>Доверие</h2>
+        <h2>Почему этому можно верить</h2>
+        <p class="sec-help">Источник, проверка цитаты, кто назначил уровень.</p>
         <table class="facts" id="trust-facts"><tbody></tbody></table>
       </div>
 
       <div class="section">
-        <h2>Куда перейти</h2>
+        <h2>Куда дальше</h2>
+        <p class="sec-help">Исходники и карточка бумаги — сверить самому.</p>
         <div class="links" id="links"></div>
       </div>
 
       <div class="section">
         <h2>Чего не знаем</h2>
+        <p class="sec-help">Честный список пробелов. Лучше пустое, чем выдумка.</p>
         <ul class="list" id="unknown"></ul>
       </div>
 
       <div class="section" id="llm-block">
-        <h2>Что уходит в нейросеть</h2>
-        <p class="muted">Точный текст запроса к модели. Не прячем — жюри видит вход.</p>
+        <h2>Что уходит в модель</h2>
+        <p class="sec-help">Точный текст запроса. Скрывать нельзя — жюри и банк видят вход.</p>
         <p class="muted" id="llm-meta"></p>
         <div class="prompt-box" id="llm-prompt">—</div>
-        <p class="muted" style="margin-top:12px">Короткие вопросы — по клику тот же текст уходит в модель:</p>
+        <p class="muted" style="margin-top:12px">Короткие вопросы. Клик копирует текст и открывает ассистента:</p>
         <ul class="list" id="llm-suggestions"></ul>
         <div class="ask-list" id="ask-list"></div>
       </div>
 
       <div class="callout">
         <b>Дальше</b>
-        <p class="muted" style="margin:0">Открыть бумагу → сверить дату выплаты. Промпт — блок выше. Не ИИР.</p>
+        <p class="muted" style="margin:0">Открой бумагу, сверь дату выплаты. Промпт — блок выше. Не ИИР.</p>
         <div class="actions">
           <button class="btn main" id="open-bond" type="button">Открыть бумагу</button>
-          <button class="btn ghost" id="ask" type="button">Скопировать промпт</button>
-          <button class="btn ghost" id="open-port" type="button">В портфель</button>
+          <button class="btn ghost" id="ask" type="button">Отправить промпт</button>
+          <button class="btn ghost" id="open-port" type="button">Портфель</button>
         </div>
       </div>
 
       <div class="chips" id="chips"></div>
-      <p class="disc">Не индивидуальная инвестиционная рекомендация. Решение всегда за тобой.</p>
+      <p class="disc">Не ИИР. Решение всегда за тобой.</p>
 
       <details class="callout" id="thread-fold">
-        <summary><span id="thread-title">Общие комментарии по событию</span></summary>
+        <summary><span id="thread-title">Общие комментарии (демо)</span></summary>
         <p class="muted" id="thread-sub" style="margin-top:8px">—</p>
         <p class="muted" id="thread-meta">—</p>
         <p class="muted" id="thread-privacy">—</p>
         <div class="comments" id="thread-comments">
           <div class="cinput">
             <div class="ava">В</div>
-            <input placeholder="Комментарий (в демо отключён)" disabled>
+            <input placeholder="Комментарий · в демо отключён" disabled>
           </div>
         </div>
       </details>
@@ -407,9 +424,9 @@ body.coach-open .toast{bottom:calc(24px + var(--coach-h))}
     <aside class="side">
       <div class="card">
         <b>Личный сигнал, не канал</b>
-        <p class="sub"><strong>Что:</strong> разбор под твои бумаги (Избранное / портфель).</p>
-        <p class="sub"><strong>Зачем:</strong> не искать своё в ленте «для всех».</p>
-        <p class="sub"><strong>Общее:</strong> только комментарии внизу — без сумм.</p>
+        <p class="sub"><strong>Что.</strong> Разбор под твои бумаги (Избранное / портфель).</p>
+        <p class="sub"><strong>Зачем.</strong> Не искать своё в ленте «для всех».</p>
+        <p class="sub"><strong>Общее.</strong> Только комментарии внизу — без сумм.</p>
       </div>
       <div class="card">
         <b>Конвейер</b>
@@ -549,7 +566,7 @@ function paintPost(){
     :"Без проверенной цитаты сигнала не было бы. Смотри исходный документ.";
 
   var fy=c.for_you||c.position_text||"";
-  $("#for-you").textContent=fy||"В проде цифры позиции подставит банк из портфеля.";
+  $("#for-you").textContent=fy||"В проде цифры позиции подставит банк из портфеля. Здесь — только если есть данные.";
   var hp=c.holder_position||{};
   var holderRows=[];
   if(hp.in_portfolio){
@@ -567,7 +584,7 @@ function paintPost(){
   }
   fillFacts("#holder-facts", holderRows);
   if(hp.demo){
-    $("#for-you-meta").textContent="Позиция помечена как демо. Уровень сигнала всё равно от правил API.";
+    $("#for-you-meta").textContent="Позиция — демо-цифры. Уровень сигнала всё равно от правил API.";
   } else if(hp.in_favorites&&!hp.in_portfolio){
     $("#for-you-meta").textContent="Источник: GetFavorites. Уровень — правила, не LLM.";
   } else if(c.for_you_source==="llm"){
@@ -592,7 +609,7 @@ function paintPost(){
     tr.source_type?{k:"Источник",v:tr.source_type}:null,
     {k:"Цитата",v:tr.quote_checked?"проверена кодом":"не подтверждена"},
     tr.evidence_count!=null?{k:"Фактов",v:String(tr.evidence_count)}:null,
-    {k:"Уровень",v:"правила + код D/TD, не LLM"},
+    {k:"Уровень",v:"правила + код D/TD · не LLM"},
     tr.limitations?{k:"Лимит",v:tr.limitations}:null
   ].filter(Boolean));
 
@@ -620,7 +637,7 @@ function paintPost(){
 
   var prompt=c.assistant_prompt||"";
   $("#llm-prompt").textContent=prompt||"Промпт для этого кейса не собран.";
-  $("#llm-meta").textContent=prompt?"Поле assistant_prompt. Кнопка копирует и открывает ассистента с этим текстом.":"";
+  $("#llm-meta").textContent=prompt?"Поле assistant_prompt. Кнопка копирует текст и открывает ассистента.":"";
   fillList("#llm-suggestions", c.assistant_suggestions||[]);
   $("#ask").onclick=function(){
     copyText(prompt).then(function(){toast("Промпт скопирован")}).catch(function(){});
@@ -645,9 +662,9 @@ function paintPost(){
   $("#my-signals-note").textContent=(ms.quality||"")+(ms.note?(" · "+ms.note):"");
 
   var th=c.event_thread||{};
-  $("#thread-title").textContent=th.title||"Общие комментарии по событию";
+  $("#thread-title").textContent=th.title||"Общие комментарии (демо)";
   $("#thread-sub").textContent=th.subtitle||"Единственная общая часть. Разбор выше — только твой.";
-  $("#thread-meta").textContent=th.comments_hint||(th.demo?"Демо-комментарии (не живой тред).":"");
+  $("#thread-meta").textContent=th.comments_hint||(th.demo?"Демо-комментарии. Не живой тред.":"");
   $("#thread-privacy").textContent=th.privacy||"Позиции и суммы в комментарии не попадают.";
   var tc=$("#thread-comments");
   if(tc){
@@ -666,12 +683,12 @@ function paintPost(){
 
 var demoStep=0, demoActive=false;
 var demoSteps=[
-  {title:"Пуш",text:"Что: алерт по Избранному. Зачем: не мониторить рынок. Как: только red/yellow + цитата. Пуш эмулирован.",screen:"screen-push",hl:"#push-phone",auto:false},
+  {title:"Пуш",text:"Что: алерт по твоей бумаге. Зачем: не мониторить рынок. Как: только red/yellow + цитата. Пуш эмулирован.",screen:"screen-push",hl:"#push-phone",auto:false},
   {title:"Открыть",text:"Клик → личный разбор. Не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
   {title:"Факт",text:"Что: цитата из GetBondEvents. Зачем: сверка. Как: код ищет совпадение; без него сигнала нет.",screen:"screen-post",hl:"#quote",auto:false},
-  {title:"Для тебя",text:"Что: позиция / Избранное. Зачем: масштаб риска. Демо-цифры помечены явно.",screen:"screen-post",hl:"#for-you-block",auto:false},
-  {title:"Агент",text:"Что: порядок проверки. Зачем: не путать с ИИР. Не «покупай / продавай».",screen:"screen-post",hl:"#agent-block",auto:false},
-  {title:"Промпт",text:"Что: точный текст в модель. Зачем: видно, что уходит в LLM. Для банка и жюри.",screen:"screen-post",hl:"#llm-block",auto:false},
+  {title:"Для тебя",text:"Что: позиция / Избранное. Зачем: понять масштаб. Демо-цифры помечены явно.",screen:"screen-post",hl:"#for-you-block",auto:false},
+  {title:"Агент",text:"Что: порядок проверки. Зачем: не путать с ИИР и советом «продай».",screen:"screen-post",hl:"#agent-block",auto:false},
+  {title:"Промпт",text:"Что: точный текст в модель. Зачем: банку и жюри видно вход. Скрывать нельзя.",screen:"screen-post",hl:"#llm-block",auto:false},
   {title:"Дальше",text:"Что: открыть бумагу. Зачем: следующий шаг в приложении. Не ИИР.",screen:"screen-post",hl:"#open-bond",auto:false}
 ];
 function clearHL(){document.querySelectorAll(".hl-pulse").forEach(function(n){n.classList.remove("hl-pulse")})}
@@ -723,7 +740,7 @@ function stopDemo(){
 function nextDemo(){
   var s=demoSteps[demoStep];
   if(s&&s.auto==="push"){paintPost();show("screen-post")}
-  if(demoStep>=demoSteps.length-1){stopDemo();toast("Гид закрыт");return}
+  if(demoStep>=demoSteps.length-1){stopDemo();toast("Гид выключен");return}
   demoStep++;paintCoach();
 }
 function boot(list){

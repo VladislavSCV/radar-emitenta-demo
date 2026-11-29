@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Радар эмитента · Обучение</title>
+<title>Радар эмитента · коротко</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #0066ff;outline-offset:2p
   width:26px;height:26px;border-radius:7px;background:var(--yellow);color:var(--yellow-ink);
   display:grid;place-items:center;font-weight:800;font-size:13px;
 }
-.step-n{font-size:11px;color:var(--mute);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.step-n{font-size:11px;color:var(--mute);font-weight:650;letter-spacing:.03em}
 .progress{display:flex;gap:5px;margin:0 0 18px}
 .progress i{height:3px;flex:1;border-radius:99px;background:rgba(17,19,24,.1)}
 .progress i.on{background:var(--ink)}
@@ -143,19 +143,19 @@ function rows(items){
 var steps=[
   {
     sea:true,
-    title:"За 90 секунд",
+    title:"Минута: что это",
     html:
       rows([
-        ["Что","Личный сигнал по бумагам из Избранного / портфеля. Не канал Пульса."],
-        ["Зачем","Узнать о проблеме с выплатой раньше, чем будешь руками копать раскрытие."],
-        ["Как","GetBondEvents → правила уровня → цитата кодом → «для вас» → CTA."]
+        ["Что","Личный сигнал по твоим облигациям (Избранное / портфель). Не канал Пульса и не пост для всех."],
+        ["Зачем","Купон или дефолт не должен приходить сюрпризом из отчёта, который сам не успел открыть."],
+        ["Как","GetBondEvents → уровень правилами → цитата кодом → «для вас» → CTA в бумагу."]
       ]),
     note:"Не ИИР. Оболочка — демо. События и уровни — из API и правил."
   },
   {
     title:"Где сейчас дыра",
     html:
-      '<p class="lead">Информация есть. <strong>Персонального сигнала нет.</strong></p>'+
+      '<p class="lead">Данные есть. <strong>Персонального пинка нет</strong> — держатель узнаёт поздно.</p>'+
       '<blockquote class="quote">«Узнал слишком поздно и не успел зафиксировать убыток»<cite>кастдев · Oil Resource</cite></blockquote>'+
       rows([
         ["Пульс","Шум. Своё легко пропустить."],
@@ -168,29 +168,29 @@ var steps=[
     title:"Пуш",
     html:
       rows([
-        ["Что","Короткий алерт по бумаге из Избранного."],
-        ["Зачем","Не мониторить весь рынок. Меньше шума: только red/yellow + цитата."],
-        ["Как","Событие API → правила → пуш. На демо пуш эмулирован, событие — живое."]
+        ["Что","Короткий алерт по бумаге из Избранного / портфеля."],
+        ["Зачем","Не мониторить весь рынок. Шум режем: только red/yellow + проверенная цитата."],
+        ["Как","Событие API → правила → пуш. На демо пуш эмулирован; событие живое."]
       ])+
       '<div class="visual"><div class="phone-mini"><div class="push"><div class="ico">Т</div><div>'+
         '<b>Радар · $СИБСУЛЬФУР</b>'+
         '<span>Эмитент не выплатил купон. Открыть разбор.</span>'+
         '<small>11.02.2027 03:00 · пуш эмулирован</small>'+
       '</div></div></div></div>',
-    note:"Время с API. 00:00Z → 03:00 МСК — как в данных."
+    note:"Время с API. 00:00Z → 03:00 МСК — как в данных, без приукрашивания."
   },
   {
-    title:"Личный разбор",
+    title:"Разбор только тебе",
     html:
       rows([
-        ["Что","Пост только тебе. Подписки и ленты «для всех» нет."],
-        ["Зачем","Сразу факт + масштаб для позиции. Не «рынок в минусе»."],
+        ["Что","Пост под твою позицию. Подписок и ленты «для всех» нет."],
+        ["Зачем","Сразу факт + масштаб по твоей бумаге. Не «рынок в минусе»."],
         ["Как","Цитату ищет код. Уровень — правила (D/TD = red). Цифры — из портфеля / Избранного."]
       ])+
       '<div class="visual"><div class="card-mock">'+
         '<span class="tag">Важно</span>'+
         '<h3>Эмитент не выплатил купон</h3>'+
-        '<p>Цитату находит код. Нет совпадения — нет сигнала. Общее только комментарии внизу.</p>'+
+        '<p>Нет совпадения цитаты → нет сигнала. Общее только комментарии внизу — без сумм.</p>'+
       '</div></div>',
     note:""
   },
@@ -199,8 +199,8 @@ var steps=[
     html:
       rows([
         ["Агент","Порядок проверки: сначала / потом / ждём. Не «покупай / продавай»."],
-        ["Промпт","Весь текст, который уходит в нейросеть. В продукте виден целиком."],
-        ["Зачем","Прозрачность. Банку и держателю видно: где правила, где LLM."]
+        ["Промпт","Точный текст, который уходит в модель. В продукте виден целиком."],
+        ["Зачем","Банку и держателю видно границу: правила отдельно, LLM отдельно."]
       ]),
     note:"Уровень «Важно» считает код. LLM важность не назначает."
   },
@@ -210,7 +210,7 @@ var steps=[
     html:
       '<p class="lead">Кейс по умолчанию: <strong>СИБСУЛЬФУР</strong>, невыплата купона. Гид включится сам.</p>'+
       rows([
-        ["Прод-ядро","События API, правила, проверка цитаты."],
+        ["Ядро","События API, правила, проверка цитаты."],
         ["Оболочка","Пуш-экран, демо-позиция (где помечено), демо-комменты."]
       ]),
     note:"Не ИИР."
@@ -231,7 +231,7 @@ function go(next){
   var s=steps[i];
   panel.classList.toggle("sea",!!s.sea);
   panel.style.animation="none"; void panel.offsetWidth; panel.style.animation="";
-  stepLabel.textContent="Шаг "+(i+1)+" из "+steps.length;
+  stepLabel.textContent=(i+1)+" / "+steps.length;
   body.innerHTML="<h1>"+s.title+"</h1>"+s.html;
   note.textContent=s.note||"";
   actions.textContent="";
@@ -245,7 +245,7 @@ function go(next){
   if(i<steps.length-1){
     var nextBtn=document.createElement("button");
     nextBtn.type="button";nextBtn.className="btn main";
-    nextBtn.textContent=i===0?"Понял, дальше":"Дальше";
+    nextBtn.textContent=i===0?"Поехали":"Дальше";
     nextBtn.onclick=function(){go(i+1)};
     actions.appendChild(nextBtn);
   } else {
