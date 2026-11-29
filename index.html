@@ -156,6 +156,10 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <table class="facts" id="agent-facts"><tbody></tbody></table>
         <ul class="list" id="signal-story"></ul>
       </div>
+      <div class="section" id="trust-block">
+        <h2>Почему этому можно верить</h2>
+        <table class="facts" id="trust-facts"><tbody></tbody></table>
+      </div>
       <div class="section">
         <h2>Зачем смотреть</h2>
         <p id="why">—</p>
@@ -177,6 +181,11 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
           <button class="btn ghost" id="open-bond" type="button">Открыть бумагу</button>
           <button class="btn ghost" id="open-port" type="button">Портфель</button>
         </div>
+      </div>
+      <div class="callout">
+        <b id="thread-title">Общее обсуждение события</b>
+        <p class="muted" id="thread-sub">—</p>
+        <p class="muted" id="thread-privacy" style="margin:0">—</p>
       </div>
       <div class="chips" id="chips"></div>
       <div class="social">
@@ -244,6 +253,21 @@ function pickList(){
   return list.length?list:posts.filter(function(c){return c.event_type&&c.event_type!=="none"});
 }
 function current(){return pickList()[cur]||posts[0]}
+function mySignalsSummary(){
+  var list=pickList();
+  var total=list.length;
+  var red=list.filter(function(c){return c.level==="red"}).length;
+  var yellow=list.filter(function(c){return c.level==="yellow"}).length;
+  var accepted=list.filter(function(c){return c.verified}).length;
+  return {
+    total: total,
+    accepted: accepted,
+    red: red,
+    yellow: yellow,
+    false_alarms: Math.max(total-accepted,0),
+    quality: total?Math.round(accepted/total*100)+"% подтверждены кодом":"—"
+  };
+}
 function paintPush(){
   var c=current();if(!c)return;
   $("#push-title").textContent=c.push_title||("Радар · $"+(c.ticker||"BOND"));
@@ -291,6 +315,7 @@ function paintPost(){
   [
     hp.qty!=null?{k:"В портфеле (демо)",v:hp.qty+" шт"}:null,
     hp.notional_rub!=null?{k:"Номинал позиции",v:String(hp.notional_rub)+" ₽"}:null,
+    hp.portfolio_share_pct!=null?{k:"Доля в портфеле",v:String(hp.portfolio_share_pct)+"%"}:null,
     hp.next_coupon_rub!=null?{k:"Ближайший купон по позиции",v:"≈ "+hp.next_coupon_rub+" ₽"}:null
   ].filter(Boolean).forEach(function(f){
     var tr=document.createElement("tr");
@@ -312,6 +337,13 @@ function paintPost(){
     (aa.unknowns&&aa.unknowns[0])?{k:"Что пока неясно",v:aa.unknowns.join("; ")}:null
   ].filter(Boolean));
   fillList("#signal-story", aa.why||c.signal_story||[]);
+  var tr=c.trust_report||{};
+  fillFacts("#trust-facts",[
+    tr.source_type?{k:"Источник",v:tr.source_type}:null,
+    tr.quote_checked?{k:"Цитата",v:"проверена кодом"}:{k:"Цитата",v:"не подтверждена"},
+    tr.evidence_count!=null?{k:"Подтверждённых фактов",v:String(tr.evidence_count)}:null,
+    tr.limitations?{k:"Ограничение",v:tr.limitations}:null
+  ].filter(Boolean));
   // не пугаем клиента служебными пометками про модель/API
   fillList("#motivators", c.post_motivators||[]);
   fillList("#unknown", (c.unknown||[]).filter(function(u){
@@ -334,15 +366,19 @@ function paintPost(){
   };
   $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
   $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
-  var ms=c.my_signals||{};
+  var ms=mySignalsSummary();
   fillFacts("#my-signals",[
     ms.total!=null?{k:"Сигналов за период",v:String(ms.total)}:null,
-    ms.accepted!=null?{k:"Полезными оказались",v:String(ms.accepted)}:null,
+    ms.accepted!=null?{k:"Подтверждены кодом",v:String(ms.accepted)}:null,
     ms.red!=null?{k:"Красных",v:String(ms.red)}:null,
     ms.yellow!=null?{k:"Жёлтых",v:String(ms.yellow)}:null,
     ms.false_alarms!=null?{k:"Ложных тревог",v:String(ms.false_alarms)}:null
   ].filter(Boolean));
-  $("#my-signals-note").textContent=ms.note||"История сигналов появится здесь.";
+  $("#my-signals-note").textContent=ms.quality||"История сигналов появится здесь.";
+  var th=c.event_thread||{};
+  $("#thread-title").textContent=th.title||"Общее обсуждение события";
+  $("#thread-sub").textContent=th.subtitle||"Персональный верх поста у каждого свой, обсуждение общее.";
+  $("#thread-privacy").textContent=th.privacy||"Позиции и суммы не показываются автоматически.";
 }
 function boot(list){
   posts=(list||[]).filter(function(c){return c.event_type&&c.event_type!=="none"});
