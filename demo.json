@@ -1,5 +1,7 @@
 {
   "url": "https://vladislavscv.github.io/radar-emitenta-demo/",
+  "learn": "https://vladislavscv.github.io/radar-emitenta-demo/learn.html",
+  "demo_guided": "https://vladislavscv.github.io/radar-emitenta-demo/index.html?demo=1",
   "title": "Радар эмитента — демо для жюри",
-  "note": "Статический UI по живому прогону конвейера. Не инвестрекомендация."
+  "note": "Learn = обучение (QR на презе). Product = index.html?demo=1. Не инвестрекомендация."
 }
