@@ -236,7 +236,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
 (function(){
 "use strict";
 var posts=[], cur=0;
-var LEVEL={red:"Срочно",yellow:"Внимание",info:"К сведению"};
+var LEVEL={red:"Важно",yellow:"Внимание",info:"К сведению"};
 function $(s){return document.querySelector(s)}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
 function fmtDate(s){if(!s)return"";var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?m[3]+"."+m[2]+"."+m[1]:s}
