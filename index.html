@@ -154,6 +154,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <h2>Как бы поступил агент</h2>
         <p id="agent-summary">—</p>
         <table class="facts" id="agent-facts"><tbody></tbody></table>
+        <ul class="list" id="agent-scenarios"></ul>
         <ul class="list" id="signal-story"></ul>
       </div>
       <div class="section" id="trust-block">
@@ -331,11 +332,13 @@ function paintPost(){
   fillFacts("#agent-facts",[
     aa.badge?{k:"Уровень",v:aa.badge}:null,
     aa.confidence?{k:"Уверенность в факте",v:aa.confidence}:null,
+    aa.position_context?{k:"Контекст позиции",v:aa.position_context}:null,
     aa.first_step?{k:"Первый шаг агента",v:aa.first_step}:null,
     aa.next_step?{k:"Следующий шаг",v:aa.next_step}:null,
     aa.watchlist?{k:"Что агент оставил бы под наблюдением",v:aa.watchlist}:null,
     (aa.unknowns&&aa.unknowns[0])?{k:"Что пока неясно",v:aa.unknowns.join("; ")}:null
   ].filter(Boolean));
+  fillList("#agent-scenarios", aa.scenarios||[]);
   fillList("#signal-story", aa.why||c.signal_story||[]);
   var tr=c.trust_report||{};
   fillFacts("#trust-facts",[
