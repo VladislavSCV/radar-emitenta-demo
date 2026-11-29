@@ -271,7 +271,7 @@ body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-ind
 </head>
 <body>
 <div class="demo-bar" id="demo-bar">
-  <span class="left">Демо-оболочка · ядро = API + правила</span>
+  <span class="left">Статика без токена · позиции и избранное: снимок портфеля MCP · события: снимок REST GetBondEvents · пуш и тред — макет</span>
   <span class="right">
     <a class="ghost" href="learn.html">Коротко</a>
     <button type="button" class="primary" id="demo-start">Гид</button>
@@ -310,7 +310,7 @@ body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-ind
       <div class="hint" id="push-hint">
         <div class="hrow"><b>Что.</b> Личное уведомление по бумаге из Избранного / портфеля.</div>
         <div class="hrow"><b>Зачем.</b> Не ловить своё в общей ленте.</div>
-        <div class="hrow"><b>Как.</b> Клик → разбор. Пуш-сообщение на экране нарисовано (демо); событие — живое.</div>
+        <div class="hrow"><b>Как.</b> Клик → разбор. Пуш на экране нарисован. Событие — снимок REST GetBondEvents. Цифры позиции — снимок портфеля MCP, без выдуманных штук.</div>
       </div>
     </div>
   </div>
@@ -364,7 +364,7 @@ body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-ind
 
       <div class="section" id="for-you-block">
         <h2>Для тебя</h2>
-        <p class="sec-help">Сколько бумаг / какая доля — из портфеля или Избранного. Демо-цифры помечаем явно.</p>
+        <p class="sec-help">Штуки и доля — только из выгрузки портфеля. Если позиции нет, суммы не показываем.</p>
         <p id="for-you">—</p>
         <table class="facts" id="holder-facts"><tbody></tbody></table>
         <p class="muted" id="for-you-meta"></p>
@@ -442,8 +442,8 @@ body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-ind
       </div>
       <div class="card">
         <b>Конвейер</b>
-        <p class="sub">Событие из API банка → важность по правилам (коды невыплаты D/TD = красный/Важно) → цитату ищет программа в тексте (не ИИ) → цифры из портфеля/Избранного → кнопка в бумагу.</p>
-        <p class="sub">Пуш-сообщение на экране нарисовано. События и уровни важности — живые, не мок.</p>
+        <p class="sub">Сборка офлайн: события — REST GetBondEvents (sandbox). Портфель и избранное — боевой MCP (invest_get_portfolio, invest_get_favorite_instruments); REST только если MCP не ответил. В браузере токена нет.</p>
+        <p class="sub">Пуш и тред — оболочка. Событие в карточке — из последнего rebuild, не поток в браузер.</p>
       </div>
       <div class="card">
         <b>Журнал сигналов</b>
@@ -559,7 +559,13 @@ function assistantButton(label, prompt){
   return b;
 }
 function paintPush(){
-  var c=current();if(!c)return;
+  var c=current();
+  if(!c){
+    $("#push-title").textContent="Радар";
+    $("#push-body").textContent="В позициях облигаций нет, и в этой сборке нет карточки по избранному. Суммы не выдуманы.";
+    $("#push-when").textContent="снимок портфеля MCP · пуш-сообщение эмулировано";
+    return;
+  }
   $("#push-title").textContent=c.push_title||("Радар · $"+(c.ticker||"BOND"));
   $("#push-body").textContent=c.push_body||((c.headline||c.what_happened||"")+" Открыть разбор.");
   $("#push-when").textContent=(fmtDate(c.source_date)||"время API")+" · пуш-сообщение эмулировано";
@@ -589,25 +595,25 @@ function paintPost(){
   var fy=c.for_you||c.position_text||"";
   $("#for-you").textContent=fy||"В проде цифры позиции подставит банк из портфеля. Здесь — только если есть данные.";
   var hp=c.holder_position||{};
+  var srcLabel=hp.position_source==="rest"?"портфель REST":(hp.position_source==="mcp"?"портфель MCP":"выгрузка");
   var holderRows=[];
   if(hp.in_portfolio){
+    holderRows.push({k:"Источник",v:srcLabel});
     if(hp.qty!=null) holderRows.push({k:"В портфеле",v:hp.qty+" шт"});
-    if(hp.notional_rub!=null) holderRows.push({k:"Стоимость / номинал",v:String(hp.notional_rub)+" ₽"});
+    if(hp.notional_rub!=null) holderRows.push({k:"Стоимость",v:String(hp.notional_rub)+" ₽"});
     if(hp.portfolio_share_pct!=null) holderRows.push({k:"Доля в портфеле",v:String(hp.portfolio_share_pct)+"%"});
     if(hp.next_coupon_rub) holderRows.push({k:"Ближайший купон",v:"≈ "+hp.next_coupon_rub+" ₽"});
   } else if(hp.in_favorites){
-    holderRows.push({k:"Статус",v:"В Избранном (боевой API), позиции в выгрузке нет"});
-  } else if(hp.demo){
-    if(hp.qty!=null) holderRows.push({k:"В портфеле (демо-цифры)",v:hp.qty+" шт"});
-    if(hp.notional_rub!=null) holderRows.push({k:"Номинал (демо)",v:String(hp.notional_rub)+" ₽"});
-    if(hp.portfolio_share_pct!=null) holderRows.push({k:"Доля (демо)",v:String(hp.portfolio_share_pct)+"%"});
-    if(hp.next_coupon_rub) holderRows.push({k:"Купон (демо)",v:"≈ "+hp.next_coupon_rub+" ₽"});
+    holderRows.push({k:"Источник",v:srcLabel});
+    holderRows.push({k:"Статус",v:"В избранном. Позиции нет — суммы не показываем"});
+  } else {
+    holderRows.push({k:"Позиция",v:"Нет в портфеле и в избранном. Суммы не показываем"});
   }
   fillFacts("#holder-facts", holderRows);
-  if(hp.demo){
-    $("#for-you-meta").textContent="Цифры позиции — демо. Важность сигнала всё равно от правил, не от модели.";
-  } else if(hp.in_favorites&&!hp.in_portfolio){
-    $("#for-you-meta").textContent="Бумага в Избранном (боевой API). Важность — правила, не модель.";
+  if(hp.in_portfolio){
+    $("#for-you-meta").textContent="Цифры позиции из выгрузки («"+srcLabel+"»). Важность — правила, не модель.";
+  } else if(hp.in_favorites){
+    $("#for-you-meta").textContent="Бумага в избранном ("+srcLabel+"). Позиции нет — выдуманные штуки и суммы не рисуем. Важность — правила.";
   } else if(c.for_you_source==="llm"){
     $("#for-you-meta").textContent="Текст блока собрала модель по фактам. Важность — правила (D/TD = Важно), не модель.";
   } else {
@@ -672,8 +678,13 @@ function paintPost(){
   $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
 
   var ms=(c.my_signals&&c.my_signals.total!=null)?c.my_signals:mySignalsSummary();
+  var srcDash=ms.position_source==="rest"?"портфель REST":(ms.position_source==="mcp"?"портфель MCP":"");
   fillFacts("#my-signals",[
-    ms.total!=null?{k:"В журнале",v:String(ms.total)}:null,
+    srcDash?{k:"Источник",v:srcDash}:null,
+    ms.bonds_n!=null?{k:"Облигаций в позициях",v:String(ms.bonds_n)}:null,
+    ms.favorites_bonds_n!=null?{k:"Облигаций в избранном",v:String(ms.favorites_bonds_n)}:null,
+    ms.portfolio_total_rub!=null?{k:"Оценка счетов, ₽",v:String(ms.portfolio_total_rub)}:null,
+    ms.total!=null?{k:"Карточек в сборке",v:String(ms.total)}:null,
     ms.accepted!=null?{k:"С цитатой",v:String(ms.accepted)}:null,
     ms.red!=null?{k:"Red",v:String(ms.red)}:null,
     ms.yellow!=null?{k:"Yellow",v:String(ms.yellow)}:null,
@@ -703,10 +714,10 @@ function paintPost(){
 
 var demoStep=0, demoActive=false;
 var demoSteps=[
-  {title:"Пуш-сообщение",text:"Уведомление на телефон по твоей бумаге. Только важное/внимание + цитата из текста события. На демо нарисовано; событие живое.",screen:"screen-push",hl:"#push-phone",auto:false},
+  {title:"Пуш-сообщение",text:"Макет уведомления. Событие в карточке — из снимка REST GetBondEvents (пересборкой), не live-push и не MCP.",screen:"screen-push",hl:"#push-phone",auto:false},
   {title:"Открыть разбор",text:"Нажми пуш-сообщение → личный разбор. Это не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
   {title:"Цитата из события",text:"Дословная фраза из текста события. Её ищет программа (совпадение строки). Без совпадения сигнала нет. ИИ цитату не сочиняет.",screen:"screen-post",hl:"#quote",auto:false},
-  {title:"Масштаб для тебя",text:"Сколько бумаг / какая доля — из портфеля или Избранного. Демо-цифры помечены явно.",screen:"screen-post",hl:"#for-you-block",auto:false},
+  {title:"Масштаб для тебя",text:"Штуки, сумма и доля — только если бумага есть в портфеле (снимок MCP или REST, если MCP не ответил). В избранном без позиции суммы не рисуем.",screen:"screen-post",hl:"#for-you-block",auto:false},
   {title:"Шаги агента",text:"Сейчас проверить → потом сделать → ждать/следить. Не совет «продай» и не ИИР.",screen:"screen-post",hl:"#agent-block",auto:false},
   {title:"Текст в модель",text:"Точный запрос, который уходит в LLM. Банку и жюри видно вход целиком. Скрывать нельзя.",screen:"screen-post",hl:"#llm-block",auto:false},
   {title:"Дальше в приложении",text:"Открыть карточку бумаги и сверить дату выплаты. Решение всегда за тобой. Не ИИР.",screen:"screen-post",hl:"#open-bond",auto:false}
@@ -779,7 +790,7 @@ function paintCoach(){
   softRevealTarget(el);
 }
 function startDemo(){
-  preferCase(["СИБСУЛЬФУР","SIB","УРОЖАЙ","МОНОПОЛИ"]);
+  preferCase(["МОНОПОЛ","RU000A10C5Z7","ОФЗ"]);
   demoActive=true;demoStep=0;
   var picker=$("#case-picker");
   if(picker) picker.querySelectorAll("button").forEach(function(b,idx){b.classList.toggle("on",idx===cur)});
@@ -804,7 +815,7 @@ function boot(list){
     }
   });
   cur=0;
-  preferCase(["СИБСУЛЬФУР","SIB","УРОЖАЙ","МОНОПОЛИ"]);
+  preferCase(["МОНОПОЛ","RU000A10C5Z7","ОФЗ"]);
   var picker=$("#case-picker");
   if(picker){
     picker.textContent="";

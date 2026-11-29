@@ -3,5 +3,27 @@
   "learn": "https://vladislavscv.github.io/radar-emitenta-demo/learn.html",
   "demo_guided": "https://vladislavscv.github.io/radar-emitenta-demo/index.html?demo=1",
   "title": "Радар эмитента — демо для жюри",
-  "note": "Learn = обучение (QR на презе). Product = index.html?demo=1. Не инвестрекомендация."
+  "note": "Статика без токена. Позиции и избранное — снимок MCP (REST только если MCP не ответил). События — снимок REST GetBondEvents. Пуш и тред — макет. Не ИИР.",
+  "mcp_in_demo_path": true,
+  "position_source": "mcp",
+  "build": {
+    "built_at_utc": "2026-11-29T19:43:21Z",
+    "events_api": "REST InstrumentsService/GetBondEvents",
+    "events_host": "sandbox-invest-public-api.tbank.ru",
+    "favorites_bonds": [
+      "Монополия 001P-06",
+      "ОФЗ 26238",
+      "ОФЗ 26243"
+    ],
+    "cards": [
+      {
+        "ticker": "МОНОПОЛИЯ",
+        "name": "Монополия 001P-06",
+        "level": "red",
+        "in_favorites": true,
+        "in_portfolio": false,
+        "demo_holder": false
+      }
+    ]
+  }
 }
