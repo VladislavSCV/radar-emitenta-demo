@@ -97,6 +97,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
 </style>
 </head>
 <body>
+<div class="picker" id="case-picker"></div>
 <section class="screen on" id="screen-push">
   <div class="push-stage">
     <div>
@@ -189,6 +190,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
       <div class="callout">
         <b id="thread-title">Общее обсуждение события</b>
         <p class="muted" id="thread-sub">—</p>
+        <p class="muted" id="thread-meta">—</p>
         <p class="muted" id="thread-privacy" style="margin:0">—</p>
       </div>
       <div class="chips" id="chips"></div>
@@ -384,18 +386,23 @@ function paintPost(){
   });
   $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
   $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
-  var ms=mySignalsSummary();
+  var ms=(c.my_signals&&c.my_signals.total!=null)?c.my_signals:mySignalsSummary();
   fillFacts("#my-signals",[
-    ms.total!=null?{k:"Сигналов за период",v:String(ms.total)}:null,
-    ms.accepted!=null?{k:"Подтверждены кодом",v:String(ms.accepted)}:null,
+    ms.total!=null?{k:"Сигналов в журнале",v:String(ms.total)}:null,
+    ms.accepted!=null?{k:"Подтверждены / полезны",v:String(ms.accepted)}:null,
     ms.red!=null?{k:"Красных",v:String(ms.red)}:null,
     ms.yellow!=null?{k:"Жёлтых",v:String(ms.yellow)}:null,
     ms.false_alarms!=null?{k:"Ложных тревог",v:String(ms.false_alarms)}:null
   ].filter(Boolean));
-  $("#my-signals-note").textContent=ms.quality||"История сигналов появится здесь.";
+  $("#my-signals-note").textContent=(ms.quality||"")+(ms.note?(" "+ms.note):"");
   var th=c.event_thread||{};
   $("#thread-title").textContent=th.title||"Общее обсуждение события";
   $("#thread-sub").textContent=th.subtitle||"Персональный верх поста у каждого свой, обсуждение общее.";
+  var rx=th.reactions||{};
+  $("#thread-meta").textContent=(th.holders_in_thread?("В треде ~"+th.holders_in_thread+" держателей · "):"")
+    +(rx.useful!=null?("полезно "+rx.useful+" · "):"")
+    +(rx.watching!=null?("следят "+rx.watching+" · "):"")
+    +(rx.questions!=null?("вопросов "+rx.questions):"");
   $("#thread-privacy").textContent=th.privacy||"Позиции и суммы не показываются автоматически.";
   var comments=$("#post .comments"); 
   comments.querySelectorAll(".dyn-comment").forEach(function(n){n.remove()});
@@ -416,7 +423,31 @@ function boot(list){
       c.affects=!!(c.verified&&(c.level==="red"||c.level==="yellow"));
     }
   });
-  cur=0;paintPush();paintPost();
+  cur=0;
+  var picker=$("#case-picker");
+  if(picker){
+    picker.textContent="";
+    var list=pickList();
+    if(list.length>1){
+      picker.classList.add("show");
+      list.forEach(function(c,i){
+        var b=document.createElement("button");
+        b.type="button";
+        b.textContent=(c.ticker||c.instrument_name||("кейс "+(i+1)));
+        if(i===cur)b.classList.add("on");
+        b.onclick=function(){
+          cur=i;
+          picker.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
+          b.classList.add("on");
+          paintPush();paintPost();show("screen-push");
+        };
+        picker.appendChild(b);
+      });
+    } else {
+      picker.classList.remove("show");
+    }
+  }
+  paintPush();paintPost();
   $("#push-card").onclick=function(){paintPost();show("screen-post")};
   $("#back-push").onclick=function(){show("screen-push")};
   var liked=false;
