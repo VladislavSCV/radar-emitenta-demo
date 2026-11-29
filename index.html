@@ -79,18 +79,22 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
 .back{border:0;background:none;color:var(--link);padding:0 0 10px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323236;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;transition:.2s;z-index:20}
 .toast.show{opacity:1}
-.picker{max-width:720px;margin:0 auto;padding:8px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+.picker{display:none;max-width:720px;margin:0 auto;padding:8px 16px 0;gap:8px;flex-wrap:wrap}
+.picker.show{display:flex}
 .picker button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px}
 .picker button.on{background:#111;color:#fff;border-color:#111}
 .muted{color:var(--mute);font-size:13px}
 .list{margin:0;padding-left:18px}
 .list li{margin:4px 0}
+.facts{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.facts th,.facts td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top;text-align:left}
+.facts th{width:38%;color:var(--mute);font-weight:600}
+.links a{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.links a span{display:block;color:var(--mute);font-size:12px}
+.mot li{margin:6px 0}
 </style>
 </head>
 <body>
-<div class="flow" id="flowline">Цепочка: <b>API / MCP песочницы</b> → нейронка (событие + цитата) → код (аффектит?) → <b>пуш</b> → <b>пост Пульса</b></div>
-<div class="picker" id="picker"></div>
-
 <section class="screen on" id="screen-push">
   <div class="push-stage">
     <div>
@@ -107,7 +111,6 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
           </div>
         </button>
       </div>
-      <p class="hint">Пуш только если событие <b>аффектит</b> держателя (проверенная цитата + красный/жёлтый). Нажмите на уведомление → пост в Пульсе.</p>
     </div>
   </div>
 </section>
@@ -124,7 +127,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
       <div class="author">
         <div class="ava">Р</div>
         <div>
-          <div class="name">Радар эмитента <span class="badge" id="lvl">Срочно</span></div>
+          <div class="name">Радар эмитента</div>
           <div class="meta" id="when">—</div>
         </div>
       </div>
@@ -138,19 +141,35 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <p class="muted" id="quote-meta">Цитату сверяет код, не нейросеть.</p>
       </div>
       <div class="section">
-        <h2>Почему это важно держателю</h2>
+        <h2>Коротко по фактам</h2>
+        <table class="facts" id="facts"><tbody></tbody></table>
+      </div>
+      <div class="section" id="for-you-block">
+        <h2>Что это значит для вас</h2>
+        <p id="for-you">—</p>
+        <table class="facts" id="holder-facts"><tbody></tbody></table>
+        <p class="muted" id="for-you-meta"></p>
+      </div>
+      <div class="section">
+        <h2>Зачем смотреть</h2>
         <p id="why">—</p>
+        <ul class="list mot" id="motivators"></ul>
+      </div>
+      <div class="section">
+        <h2>Куда перейти</h2>
+        <div class="links" id="links"></div>
       </div>
       <div class="section">
         <h2>Чего мы не знаем</h2>
         <ul class="list" id="unknown"></ul>
       </div>
       <div class="callout">
-        <b>Удобный следующий шаг</b>
-        <p class="muted" style="margin:0 0 10px">Не наш чат: у Т‑Инвестиций уже есть нейронка. Мы подставляем готовый вопрос про эту бумагу и это событие.</p>
+        <b>Оставайтесь в Т‑Инвестициях</b>
+        <p class="muted" style="margin:0 0 10px">Бумага, портфель и ассистент банка — в один клик. Вопрос для нейронки уже готов; торговых советов мы не даём.</p>
         <div class="actions">
           <button class="btn main" id="ask" type="button">Спросить ассистента</button>
           <button class="btn ghost" id="open-bond" type="button">Открыть бумагу</button>
+          <button class="btn ghost" id="open-port" type="button">Портфель</button>
         </div>
       </div>
       <div class="chips" id="chips"></div>
@@ -159,7 +178,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
         <span>💬 2</span>
         <span>↗</span>
       </div>
-      <p class="disc">Не индивидуальная инвестиционная рекомендация. Данные цены — песочница T‑Invest API/MCP.</p>
+      <p class="disc">Не индивидуальная инвестиционная рекомендация. Решение всегда за вами.</p>
       <div class="comments">
         <h3>Комментарии</h3>
         <div class="cinput"><div class="ava" style="width:32px;height:32px;font-size:12px">В</div><input placeholder="Ваш комментарий…" disabled></div>
@@ -173,14 +192,14 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
           <div class="ava">Р</div>
           <div><div class="name">Радар эмитента</div><div class="meta">События по бумагам из Избранного</div></div>
         </div>
-        <p class="sub">Пишем только если событие аффектит. Цитата проверена. MCP/песочница — цены и события облигаций.</p>
+        <p class="sub">Пишем, только когда событие касается ваших облигаций. Цитату сверяем с документом.</p>
         <button class="btn ghost" style="width:100%" type="button" disabled>Вы подписаны</button>
       </div>
       <div class="card">
         <b>Ещё от автора</b>
-        <a class="more" href="#"><span>сегодня</span>Как читаем раскрытие: цитата → уровень → пуш</a>
-        <a class="more" href="#"><span>вчера</span>Что такое код TD в API облигаций</a>
-        <a class="more" href="#"><span>27.11</span>Почему не парсим e-disclosure</a>
+        <a class="more" href="#"><span>сегодня</span>Как мы проверяем цитату из документа</a>
+        <a class="more" href="#"><span>вчера</span>Что делать, если задержали купон</a>
+        <a class="more" href="#"><span>27.11</span>Зачем смотреть несколько выпусков одного эмитента</a>
       </div>
     </aside>
   </div>
@@ -214,52 +233,82 @@ function pickList(){
   return list.length?list:posts.filter(function(c){return c.event_type&&c.event_type!=="none"});
 }
 function current(){return pickList()[cur]||posts[0]}
-function renderPicker(){
-  var box=$("#picker");box.textContent="";
-  pickList().forEach(function(c,i){
-    var b=document.createElement("button");
-    b.textContent=(c.ticker||c.issuer_name)+" · "+(LEVEL[c.level]||"");
-    if(i===cur)b.className="on";
-    b.onclick=function(){cur=i;paintPush();show("screen-push")};
-    box.appendChild(b);
-  });
-}
 function paintPush(){
   var c=current();if(!c)return;
-  $("#push-title").textContent=c.push_title||("Радар · $"+(c.ticker||"BOND")+" · "+(LEVEL[c.level]||""));
+  $("#push-title").textContent=c.push_title||("Радар · $"+(c.ticker||"BOND"));
   $("#push-body").textContent=c.push_body||((c.headline||c.what_happened||"")+" Открыть пост.");
+}
+function fillList(id, items){
+  var ul=$(id);ul.textContent="";
+  (items||[]).forEach(function(u){var li=document.createElement("li");li.textContent=u;ul.appendChild(li)});
+}
+function chip(label, url, price, chg){
+  var a=document.createElement("a");a.className="chip";a.href=url||"#";a.target="_blank";a.rel="noopener";
+  var dot=document.createElement("div");dot.className="dot";dot.textContent="$";
+  var t=document.createElement("div");
+  t.appendChild(Object.assign(document.createElement("b"),{textContent:label}));
+  if(price||chg){
+    var p=document.createElement("div");p.className="p";
+    p.appendChild(document.createTextNode((price||"")+" "));
+    if(chg){var sp=document.createElement("span");sp.className=String(chg).indexOf("-")===0?"dn":"up";sp.textContent=chg;p.appendChild(sp)}
+    t.appendChild(p);
+  }
+  a.appendChild(dot);a.appendChild(t);return a;
 }
 function paintPost(){
   var c=current();if(!c)return;
-  var lvl=LEVEL[c.level]||"К сведению";
-  var badge=$("#lvl");badge.textContent=lvl;badge.className="badge "+(c.level||"info");
-  $("#when").textContent=fmtDate(c.source_date)+" · по бумаге из Избранного · песочница T‑Invest";
-  $("#title").textContent=c.headline||("Событие по "+(c.instrument_name||c.issuer_name));
+  $("#when").textContent=(fmtDate(c.source_date)||"сегодня")+" · по бумаге из Избранного";
+  $("#title").textContent=c.headline||("Новое по "+(c.instrument_name||c.issuer_name));
   $("#lead").textContent=c.what_happened||c.headline||"";
-  $("#what").textContent="Эмитент раскрыл событие типа «"+(c.event_type||"—")+"». Ниже — дословная цитата из сообщения.";
-  $("#quote").textContent=c.quote?("«"+c.quote+"»"):"Цитата не подтверждена — пост как факт не публикуем.";
-  $("#quote-meta").textContent=c.verified?"Цитата сверена с текстом сообщения кодом.":"Цитата не прошла проверку.";
-  $("#why").textContent=(c.impact&&c.impact.text)||"Сигнал для держателя: см. уровень и неизвестные ниже.";
-  var ul=$("#unknown");ul.textContent="";
-  (c.unknown||[]).slice(0,5).forEach(function(u){var li=document.createElement("li");li.textContent=u;ul.appendChild(li)});
+  $("#what").textContent="Простыми словами — что случилось. Ниже цитата из документа и куда нажать дальше.";
+  $("#quote").textContent=c.quote?("«"+c.quote+"»"):"Цитату подтвердить не удалось — лучше открыть документ самим.";
+  $("#quote-meta").textContent=c.verified?"Текст совпадает с документом.":"Цитату не подтвердили.";
+  $("#why").textContent=(c.impact&&c.impact.text)||"Имеет смысл хотя бы глянуть бумагу в приложении.";
+  var fy=c.for_you||c.position_text||"";
+  $("#for-you").textContent=fy||"Позицию по бумаге в проде подставит банк из портфеля.";
+  var hp=c.holder_position||{};
+  var htb=$("#holder-facts").querySelector("tbody");htb.textContent="";
+  [
+    hp.qty!=null?{k:"В портфеле (демо)",v:hp.qty+" шт"}:null,
+    hp.notional_rub!=null?{k:"Номинал позиции",v:String(hp.notional_rub)+" ₽"}:null,
+    hp.next_coupon_rub!=null?{k:"Ближайший купон по позиции",v:"≈ "+hp.next_coupon_rub+" ₽"}:null
+  ].filter(Boolean).forEach(function(f){
+    var tr=document.createElement("tr");
+    var th=document.createElement("th");th.textContent=f.k;
+    var td=document.createElement("td");td.textContent=f.v;
+    tr.appendChild(th);tr.appendChild(td);htb.appendChild(tr);
+  });
+  $("#for-you-meta").textContent=c.for_you_source==="llm"
+    ?"Текст собрала модель по проверенным фактам и цифрам позиции."
+    :"Цифры по позиции — расчёт; текст — по правилам (модель недоступна).";
+  // не пугаем клиента служебными пометками про модель/API
+  fillList("#motivators", c.post_motivators||[]);
+  fillList("#unknown", (c.unknown||[]).filter(function(u){
+    return String(u).indexOf("модель")===-1 && String(u).indexOf("API")===-1 && String(u).indexOf("песочниц")===-1;
+  }).slice(0,4));
+  var tb=$("#facts").querySelector("tbody");tb.textContent="";
+  (c.post_facts||[]).forEach(function(f){
+    var tr=document.createElement("tr");
+    var th=document.createElement("th");th.textContent=f.k||"";
+    var td=document.createElement("td");td.textContent=f.v||"";
+    tr.appendChild(th);tr.appendChild(td);tb.appendChild(tr);
+  });
+  var links=$("#links");links.textContent="";
+  (c.post_links||[]).forEach(function(L){
+    var a=document.createElement("a");a.href=L.url||"#";a.target="_blank";a.rel="noopener";
+    a.appendChild(document.createTextNode(L.label||L.url||"ссылка"));
+    if(L.why){var s=document.createElement("span");s.textContent=L.why;a.appendChild(s)}
+    links.appendChild(a);
+  });
   var chips=$("#chips");chips.textContent="";
-  var a=document.createElement("a");a.className="chip";a.href=c.instrument_url||"#";a.target="_blank";a.rel="noopener";
-  var dot=document.createElement("div");dot.className="dot";dot.textContent="$";
-  var mid=document.createElement("div");
-  var chg=String(c.price_change||"");
-  var cls=chg.indexOf("-")===0?"dn":"up";
-  var t=document.createElement("div");
-  t.appendChild(Object.assign(document.createElement("b"),{textContent:c.instrument_name||c.ticker||"Бумага"}));
-  var p=document.createElement("div");p.className="p";
-  p.appendChild(document.createTextNode((c.last_price||"цена из API")+" "));
-  var sp=document.createElement("span");sp.className=cls;sp.textContent=chg;p.appendChild(sp);
-  t.appendChild(p);a.appendChild(dot);a.appendChild(t);chips.appendChild(a);
+  chips.appendChild(chip(c.instrument_name||c.ticker||"Бумага", c.instrument_url, "", ""));
   $("#ask").onclick=function(){
     var p=c.assistant_prompt||"";
     copyText(p).then(function(){toast("Вопрос скопирован")}).catch(function(){});
     window.open(aliceUrl(p),"_blank","noopener");
   };
   $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
+  $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
 }
 function boot(list){
   posts=(list||[]).filter(function(c){return c.event_type&&c.event_type!=="none"});
@@ -269,7 +318,7 @@ function boot(list){
       c.affects=!!(c.verified&&(c.level==="red"||c.level==="yellow"));
     }
   });
-  cur=0;renderPicker();paintPush();paintPost();
+  cur=0;paintPush();paintPost();
   $("#push-card").onclick=function(){paintPost();show("screen-post")};
   $("#back-push").onclick=function(){show("screen-push")};
   var liked=false;
